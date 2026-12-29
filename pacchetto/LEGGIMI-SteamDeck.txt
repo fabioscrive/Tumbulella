@@ -1,0 +1,71 @@
+'A TUMBULELLA!  -  di Fabio Bisesti
+===================================
+
+INSTALLAZIONE SU STEAM DECK (senza terminale)
+1. Passa alla modalita' Desktop e apri la cartella Download.
+2. Tasto destro su Tumbulella-SteamDeck.tar.gz > Estrai > Estrai qui.
+3. Apri la cartella "Tumbulella" e fai doppio clic su INSTALLA.
+   Se chiede conferma, scegli Esegui (o Continua).
+4. Premi "Installa". Steam deve essere aperto.
+5. Torna alla modalita' gioco: Libreria > Non di Steam.
+Copertina, banner, sfondo e logo vengono messi in Steam da soli e si
+vedono al passaggio in modalita' gioco. Se mancano, apri di nuovo
+INSTALLA. A mano: in modalita' Desktop, dalla pagina del gioco in Steam,
+tasto destro sullo sfondo > Imposta sfondo personalizzato, e tasto
+destro sulla copertina in Libreria > Gestisci > Imposta grafica
+personalizzata. Le immagini sono in "immagini-steam".
+Se i tasti non rispondono, nelle impostazioni del controller scegli il
+modello "Gamepad". Per aggiornare, ripeti gli stessi passi.
+Per rimuoverlo: cancella la cartella Applications/Tumbulella e l'icona.
+
+COMANDI (pad, tastiera, mouse e touch screen)
+Estrai / conferma   A       Invio, Spazio, A   tocca il panariello o la voce
+Vincite, opzioni    START   Tab, Esc, S        pulsante "vincite"
+Ripeti numero       X       X                  pulsante "ripeti"
+Musica si'/no       Y       Y, M               pulsante nel menu' iniziale
+Indietro            B       Esc, B             "indietro" o tasto destro
+Menu'               croce   frecce             rotella
+Schermo intero      -       F11                -
+Le scritte sui pulsanti cambiano in base a quello che usi.
+Volumi: trascina le barre. Piatto: tieni premuti + e -.
+Nomi: scrivi e premi Invio, oppure tocca le lettere.
+
+VINCITE
+Si dichiarano con START: Quaterna da 4 numeri estratti, Cinquina da 5,
+Tombola da 15. Esce la lista dei giocatori: A mette la spunta a chi ha
+vinto (anche piu' di uno), START conferma, B torna indietro.
+Per correggere quaterna o cinquina, rifai la dichiarazione.
+Dopo la conferma la Tombola chiude la partita.
+La partita si salva da sola a ogni numero.
+
+PIATTO
+Dal menu' iniziale: su/giu' sceglie la riga, sinistra/destra 0,10 euro,
+LB/RB (tastiera: Pag giu'/Pag su) 1 euro. Il gioco divide da solo: la
+quaterna e' almeno un quinto meno della cinquina, la cinquina almeno un
+quinto meno della tombola. Puoi cambiare a mano i tre premi: la somma
+resta uguale al piatto. X rifa' la divisione automatica.
+Con piu' vincitori il premio si divide in parti uguali. Quaterna e
+cinquina si pagano in monete da 10 centesimi in su e l'avanzo passa
+alla tombola; la tombola si divide al centesimo. Quaterna o cinquina mai
+dichiarate si sommano alla tombola.
+
+OPZIONI (menu' iniziale, oppure START durante la partita)
+Volume musica e volume voci: sinistra/destra.
+Voce: Napoletano (voce di Fabio Bisesti) o Italiano (voce sintetica);
+scritte e bandiera seguono la scelta.
+
+CARTELLE
+"Stampa cartelle" nel menu' iniziale salva in Download un PDF con 30
+cartelle, 3 per foglio A4, piu' il cartellone con tutti i 90 numeri.
+Ogni serie (A-E) di 6 cartelle contiene tutti i numeri una volta sola.
+
+MUSICHE (melodie tradizionali, arrangiamenti originali)
+Tu scendi dalle stelle, Jingle Bells, Astro del ciel, Deck the Halls,
+Adeste fideles, We Wish You a Merry Christmas.
+
+COMPONENTI
+SDL2 (licenza zlib). Voce sintetica: Piper, voce it_IT-dii (OpenVoiceOS),
+licenza CC BY-NC-SA 4.0: solo uso non commerciale.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Grido del 10: Kokoro-82M (Apache 2.0).
+Caratteri: Pixelify Sans, Jersey 10, Tiny5, Alfa Slab One (SIL OFL 1.1).

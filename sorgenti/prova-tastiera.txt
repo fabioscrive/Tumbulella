@@ -1,0 +1,24 @@
+k Down
+k Return
+k a
+k a
+t gennaro
+?
+s k1nome
+k Return
+w 3
+?
+s k2gioc
+k Escape
+w 2
+s k3title
+k Return
+w 3
+s k4game
+k Space
+w 500
+k Tab
+w 2
+s k5decl
+k Escape
+?

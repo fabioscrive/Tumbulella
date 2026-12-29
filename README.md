@@ -1,0 +1,93 @@
+# 'A tumbulella!
+
+**La tombola napoletana in stile 16-bit per Windows 11 e Steam Deck (SteamOS).**
+di Fabio Bisesti
+
+![Schermata iniziale](schermate/1-titolo.png)
+
+Al posto del panariello vero c'è lui: ruota, tira fuori il numero, e una voce lo annuncia con la smorfia. I numeri estratti si dispongono sul panno in ordine crescente.
+
+## Scarica
+
+| Versione | File |
+|---|---|
+| **Windows 10/11** (64 bit) | [Tumbulella-Windows.zip](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-Windows.zip) |
+| **Steam Deck / SteamOS** | [Tumbulella-SteamDeck.tar.gz](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-SteamDeck.tar.gz) |
+| **Cartelle da stampare** (PDF) | [Tumbulella-cartelle.pdf](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-cartelle.pdf) |
+
+### Installazione su Windows
+
+1. Scarica lo zip ed estrailo (tasto destro > *Estrai tutto*).
+2. Fai doppio clic su `Tumbulella.exe`. Non serve installare nulla.
+3. Se compare "Windows ha protetto il PC", scegli **Ulteriori informazioni > Esegui comunque**: succede perché il programma non ha una firma digitale.
+
+### Installazione su Steam Deck (senza terminale)
+
+1. Passa alla **modalità Desktop**, con Steam aperto, e scarica il file.
+2. Tasto destro sul file > **Estrai > Estrai qui**.
+3. Apri la cartella `Tumbulella` e fai doppio clic su **INSTALLA**. Se chiede conferma, scegli *Esegui*.
+4. Premi **Installa**: copia il gioco, crea le icone, lo aggiunge a Steam e imposta copertina, sfondo e logo.
+5. Torna alla modalità gioco: **Libreria > Non di Steam**.
+
+Se manca la copertina, apri di nuovo **INSTALLA**: le immagini sono anche nella cartella `immagini-steam`. Se il gioco non compare in Steam, fai tasto destro sull'icona sul desktop e scegli *Aggiungi a Steam*. Se i tasti non rispondono, nelle impostazioni del controller scegli il modello *Gamepad*. Per aggiornare, ripeti gli stessi passi.
+
+## Come si gioca
+
+Si gioca con il pad, la tastiera, il mouse o il touch screen: i pulsanti sullo schermo cambiano scritta da soli in base a quello che usi.
+
+| Azione | Pad | Tastiera | Mouse / touch |
+|---|---|---|---|
+| Estrai numariello | A | Invio, Spazio, A | Tocca il panariello |
+| Conferma / scegli | A | Invio, Spazio, A | Tocca la voce |
+| Vincite, opzioni | START | Tab, Esc, S | Pulsante *vincite* o i premi in basso |
+| Ripeti l'ultimo numero | X | X | Pulsante *ripeti* |
+| Musica sì/no | Y | Y, M | Pulsante nel menù iniziale |
+| Indietro | B | Esc, B | Pulsante *indietro* o tasto destro |
+| Muoviti nei menù | Croce, levetta | Frecce | Rotella |
+| Schermo intero / finestra | - | F11 | - |
+
+Volumi: tocca o trascina le barre. Piatto: usa i pulsanti + e -, anche tenendoli premuti. Nomi: scrivi con la tastiera e premi Invio, oppure tocca le lettere. La partita si salva da sola a ogni numero.
+
+- **Giocatori:** fino a 10, ognuno con nome e avatar (16 da scegliere).
+- **Piatto:** imposti il totale raccolto e il gioco lo divide fra quaterna, cinquina e tombola. La quaterna è sempre almeno un quinto meno della cinquina, e la cinquina almeno un quinto meno della tombola. Puoi anche cambiare i premi a mano.
+- **Vincite:** la quaterna si dichiara da 4 numeri estratti, la cinquina da 5, la tombola da 15. Si spuntano i vincitori, anche più di uno, e il premio si divide. Gli spiccioli di quaterna e cinquina passano alla tombola.
+- **Voce:** *Napoletano* (la voce di Fabio) o *Italiano* (sintetica). Cambiano anche le scritte e la bandiera al muro.
+- **Stampa cartelle:** salva in Download un PDF con 30 cartelle, 3 per foglio A4, e il cartellone con tutti i 90 numeri.
+- **Il 10:** prova ad aspettarlo.
+
+| | |
+|---|---|
+| ![Partita](schermate/2-partita.png) | ![Panariello](schermate/3-panariello.png) |
+| ![Tombola](schermate/5-tombola.png) | ![Piatto](schermate/6-piatto.png) |
+
+## Cosa c'è nel repository
+
+| Cartella | Contenuto |
+|---|---|
+| `download/` | I pacchetti pronti e il PDF delle cartelle |
+| `sorgenti/` | Il gioco in C con SDL2 (`main.c`), l'installatore per Deck (`inst.c`) e la prova automatica (`test.h`) |
+| `grafica/` | Gli script che disegnano tutto, i caratteri e le immagini in PNG (`immagini/`) |
+| `audio/` | Musiche, effetti, voce napoletana e voce italiana in WAV, con gli script |
+| `cartelle/` | Lo script delle cartelle e il PDF |
+| `strumenti/` | `smorfia.py` (i 90 numeri) e `risorse.py` (impacchetta grafica e suoni) |
+
+## Ricompilare
+
+Da Linux, con `python3`, `pip`, `curl` e `unzip`:
+
+```bash
+./compila.sh
+```
+
+Lo script scarica da solo SDL2 e il compilatore, crea le risorse e mette in `download/` le versioni Windows e Steam Deck.
+
+Per cambiare una frase della smorfia modifica `strumenti/smorfia.py`. Per cambiare una voce sostituisci il WAV del numero in `audio/voce-napoletana/` (mono, 24 kHz; 91-93 sono quaterna, cinquina e tombola).
+
+## Licenze
+
+Codice, grafica, arrangiamenti e voce napoletana: © 2026 Fabio Bisesti.
+Le melodie natalizie sono tradizionali. I componenti di altri autori sono elencati in [LICENZE.md](LICENZE.md). La voce italiana è concessa **solo per uso non commerciale**: il gioco, così com'è, si può distribuire gratis ma non vendere.
+
+---
+
+**In English:** a 16-bit style Neapolitan *tombola* (Italian bingo) number caller for Windows and Steam Deck. It draws the numbers, announces them with their *smorfia* meanings, handles up to 10 players and the prize pot, and prints 30 cards as a PDF. Game text is in Italian.

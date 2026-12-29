@@ -1,0 +1,71 @@
+w 30
+D 2
+A
+RB 5
+s 01pot
+D
+L 2
+P
+s 02man
+D 2
+R 3
+P
+X
+P
+A
+U
+A
+A
+A
+t fabio
+START
+A
+START
+START
+A
+START
+START
+A
+START
+START
+B
+A
+w 5
+E 4
+START
+A
+A
+START
+w 400
+E
+START
+D
+A
+A
+R
+A
+START
+w 50
+s 11party
+w 400
+E 10
+START
+D 2
+A
+A
+R
+A
+D
+A
+L
+A
+START
+w 3
+A
+w 260
+s 12fin
+?
+P
+A
+w 5
+?
