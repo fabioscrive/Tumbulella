@@ -52,7 +52,25 @@ Volumi: tocca o trascina le barre. Piatto: usa i pulsanti + e -, anche tenendoli
 - **Piatto:** imposti il totale raccolto e il gioco lo divide fra quaterna, cinquina e tombola. La quaterna è sempre almeno un quinto meno della cinquina, e la cinquina almeno un quinto meno della tombola. Puoi anche cambiare i premi a mano.
 - **Vincite:** la quaterna si dichiara da 4 numeri estratti, la cinquina da 5, la tombola da 15. Si spuntano i vincitori, anche più di uno, e il premio si divide. Gli spiccioli di quaterna e cinquina passano alla tombola.
 - **Voce:** *Napoletano* (la voce di Fabio) o *Italiano* (sintetica). Cambiano anche le scritte e la bandiera al muro.
-- **Stampa cartelle:** salva in Download un PDF con 30 cartelle, 3 per foglio A4, e il cartellone con tutti i 90 numeri.
+- **Cartelle reali o virtuali:** si sceglie dalla voce *Cartelle* del menù. Con le *reali* il gioco salva in Download un PDF con 30 cartelle, 3 per foglio A4, e il cartellone con tutti i 90 numeri.
+
+### Cartelle virtuali
+
+Ognuno gioca dal suo telefono o tablet, senza installare niente. Servono solo il gioco e i dispositivi collegati **allo stesso Wi-Fi**.
+
+1. Aggiungi i giocatori, scegli *Cartelle > Cartelle virtuali* e premi *Nuova partita*: compare un codice QR.
+2. Ognuno lo inquadra, tocca il suo nome e scarica da 1 a 3 cartelle, le stesse 30 del PDF. Una cartella può averla un solo giocatore; si cambiano finché non esce il primo numero.
+3. Si segna toccando il numero. Se non è ancora uscito non si può segnare, e il telefono protesta: *Uè uè!*
+4. Con quattro numeri in fila, cinque o la cartella piena compare il tasto **Dichiara**. Il gioco controlla la cartella e la mostra sulla TV e su tutti i telefoni.
+5. La vincita vale quando la confermi dalla TV, oppure quando tutti gli altri giocatori collegati premono **CONFERMA VINCITA**. Chi ha vinto con lo stesso numero può aggiungersi.
+
+Su **Windows**, la prima volta, il firewall chiede il permesso: scegli *Consenti accesso* per le reti private, altrimenti i telefoni non si collegano. Con le cartelle reali la rete resta spenta.
+
+| | |
+|---|---|
+| ![Codice QR](schermate/8-codice-qr.png) | ![Vincita da confermare](schermate/9-conferma.png) |
+| ![Telefono](schermate/10-telefono.png) | ![Conferma dal telefono](schermate/11-telefono-conferma.png) |
+
 - **Il 10:** prova ad aspettarlo.
 
 | | |
@@ -65,10 +83,11 @@ Volumi: tocca o trascina le barre. Piatto: usa i pulsanti + e -, anche tenendoli
 | Cartella | Contenuto |
 |---|---|
 | `download/` | I pacchetti pronti e il PDF delle cartelle |
-| `sorgenti/` | Il gioco in C con SDL2 (`main.c`), l'installatore per Deck (`inst.c`) e la prova automatica (`test.h`) |
+| `sorgenti/` | Il gioco in C con SDL2 (`main.c`), la parte in rete (`rete.h`), l'installatore per Deck (`inst.c`) e la prova automatica (`test.h`) |
 | `grafica/` | Gli script che disegnano tutto, i caratteri e le immagini in PNG (`immagini/`) |
 | `audio/` | Musiche, effetti, voce napoletana e voce italiana in WAV, con gli script |
-| `cartelle/` | Lo script delle cartelle e il PDF |
+| `cartelle/` | Lo script delle cartelle, il PDF e gli stessi numeri in `cartelle.json` |
+| `telefono/` | La pagina delle cartelle virtuali, che il gioco manda ai telefoni |
 | `strumenti/` | `smorfia.py` (i 90 numeri) e `risorse.py` (impacchetta grafica e suoni) |
 
 ## Ricompilare
@@ -90,4 +109,4 @@ Le melodie natalizie sono tradizionali. I componenti di altri autori sono elenca
 
 ---
 
-**In English:** a 16-bit style Neapolitan *tombola* (Italian bingo) number caller for Windows and Steam Deck. It draws the numbers, announces them with their *smorfia* meanings, handles up to 10 players and the prize pot, and prints 30 cards as a PDF. Game text is in Italian.
+**In English:** a 16-bit style Neapolitan *tombola* (Italian bingo) number caller for Windows and Steam Deck. It draws the numbers, announces them with their *smorfia* meanings, handles up to 10 players and the prize pot, and prints 30 cards as a PDF, or lets each player use them on a phone or tablet over the local Wi-Fi. Game text is in Italian.

@@ -61,6 +61,8 @@ H.append('static const Snd V_win[3]={%s};'%','.join(snd(rd(R+f'/audio/voce-itali
 ND=os.environ.get('NAT',R+'/audio/voce-napoletana'); nat=[f'{ND}/{i:02d}.wav' for i in range(1,94)]; has=sum(map(os.path.exists,nat)); print('voci naturali',has)
 H.append('#define HASNAT %d\nstatic const Snd V_nat[94]={{0,0},%s};'%(has>0,','.join(snd(rd(p)) if os.path.exists(p) else '{0,0}' for p in nat)))
 pdf=open(R+'/cartelle/cartelle.pdf','rb').read(); o_=len(blob); blob.extend(pdf); H.append('static const Snd PDFC={%d,%d};'%(o_,len(pdf)))
+import json,telefono; CA=json.load(open(R+'/cartelle/cartelle.json')); H.append('static const unsigned char CARTE[30][3][9]=%s;'%json.dumps(CA).replace('[','{').replace(']','}'))
+pg=telefono.pagina().encode(); o_=len(blob); blob.extend(pg); H.append('static const Snd PAGE={%d,%d};'%(o_,len(pg))); print('pagina telefono',len(pg)//1024,'KB')
 mus=[rd(R+f'/audio/musiche/{k}.wav') for k in('tu_scendi','jingle','astro','deck','adeste','wish')]
 H.append('static const Snd MUS[%d]={%s};\n#define NMUS %d'%(len(mus),','.join(map(snd,mus)),len(mus)))
 # effetti

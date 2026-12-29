@@ -51,6 +51,7 @@ for s in sets:
         for c in range(9):
             v=[g[r][c] for r in range(3) if g[r][c]]; assert v==sorted(v) and 1<=len(v)<=3 and all(n in COLS[c] for n in v)
 print('cartelle ok',len(seen),'righe diverse',len(rowsseen))
+import json; json.dump([g for s in sets for g in s],open(Q+'/cartelle.json','w')) # le stesse per le cartelle virtuali
 L=scene.logo(); L=L.resize((L.size[0]*4,L.size[1]*4),0); LI=ImageReader(L); LR=L.size[1]/L.size[0]
 PA=Image.fromarray(pana.render(1.0,-14,14)).crop((14,8,104,104)); PI=ImageReader(PA.resize((PA.size[0]*4,PA.size[1]*4),0)); PR=PA.size[1]/PA.size[0]
 SC=[('A','#C4182C','#FBE9E7'),('B','#1560B0','#E6F0FA'),('C','#1B7F4B','#E6F4EC'),('D','#B8600A','#FCF0E0'),('E','#8A2A84','#F6E8F5')]

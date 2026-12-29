@@ -55,9 +55,17 @@ Voce: Napoletano (voce di Fabio Bisesti) o Italiano (voce sintetica);
 scritte e bandiera seguono la scelta.
 
 CARTELLE
-"Stampa cartelle" nel menu' iniziale salva in Download un PDF con 30
+La voce "Cartelle" del menu' iniziale fa scegliere fra reali e virtuali.
+Reali: "Stampa il PDF" salva in Download un PDF con 30
 cartelle, 3 per foglio A4, piu' il cartellone con tutti i 90 numeri.
 Ogni serie (A-E) di 6 cartelle contiene tutti i numeri una volta sola.
+Virtuali: ognuno usa il suo telefono o tablet, sullo stesso Wi-Fi e senza
+installare niente. Con "Nuova partita" compare un codice QR: si inquadra,
+si tocca il proprio nome e si scaricano da 1 a 3 cartelle. I numeri si
+segnano col dito, solo se sono usciti. Con quaterna, cinquina o tombola
+compare il tasto Dichiara: la vincita vale se la confermi dalla TV oppure
+se tutti gli altri giocatori collegati premono CONFERMA VINCITA.
+Il codice QR si rivede con START durante la partita.
 
 MUSICHE (melodie tradizionali, arrangiamenti originali)
 Tu scendi dalle stelle, Jingle Bells, Astro del ciel, Deck the Halls,
