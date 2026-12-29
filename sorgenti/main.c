@@ -1,7 +1,11 @@
 // 'A tumbulella! - di Fabio Bisesti
 // Tombola napoletana per Steam Deck e Windows. C + SDL2, schermo interno 320x200.
+#ifdef ANDROIDAPP
+#include "../android/sdl_mini.h"
+#else
 #define SDL_MAIN_HANDLED
 #include <SDL2/SDL.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,12 +48,17 @@ typedef int SOCK;
 #define urename rename
 #endif
 #include "assets.h"
+#ifdef ANDROIDAPP
+static const unsigned char*blob; // letto dal pacchetto dell'app, vedi android/ponte.c
+static int pdfavviso,indownload=1;
+#else
 #ifdef _WIN32
 __asm__(".section .rdata,\"dr\"\n.balign 16\n.globl blob\nblob:\n.incbin \"assets.bin\"\n.text\n");
 #else
 __asm__(".section .rodata\n.balign 16\n.global blob\nblob:\n.incbin \"assets.bin\"\n.previous\n");
 #endif
 extern const unsigned char blob[];
+#endif
 
 #define W 320
 #define H 200
@@ -229,7 +238,7 @@ static int isdir(const char*p){
     struct stat t; return !stat(p,&t)&&S_ISDIR(t.st_mode);
 #endif
 }
-#ifndef _WIN32
+#if !defined _WIN32&&!defined ANDROIDAPP
 // cartelle utente con il nome nella lingua del sistema (es. Scaricati, Scrivania)
 static void userdir(const char*key,const char*def,char*o,size_t z){
     const char*h=getenv("HOME"),*x=getenv("XDG_CONFIG_HOME"); if(!h)h="."; char p[600],l[600]; if(x&&*x)snprintf(p,sizeof p,"%s/user-dirs.dirs",x); else snprintf(p,sizeof p,"%s/.config/user-dirs.dirs",h);
@@ -244,16 +253,21 @@ static void savepdf(void){
     static const GUID dl={0x374DE290,0x123F,0x4565,{0x91,0x64,0x39,0xC4,0x92,0x5E,0x46,0x7B}}; HMODULE m=LoadLibraryA("shell32.dll"),o=LoadLibraryA("ole32.dll");
     long(WINAPI*k)(const GUID*,DWORD,HANDLE,wchar_t**)=m?(long(WINAPI*)(const GUID*,DWORD,HANDLE,wchar_t**))(void*)GetProcAddress(m,"SHGetKnownFolderPath"):0; void(WINAPI*fr)(void*)=o?(void(WINAPI*)(void*))(void*)GetProcAddress(o,"CoTaskMemFree"):0;
     wchar_t*w=0; if(k&&k(&dl,0,0,&w)>=0&&w)WideCharToMultiByte(CP_UTF8,0,w,-1,d,sizeof d,0,0); if(w&&fr)fr(w);
-#else
+#elif !defined ANDROIDAPP
     userdir("XDG_DOWNLOAD_DIR","Downloads",d,sizeof d); if(!isdir(d))snprintf(d,sizeof d,"%s",getenv("HOME")?getenv("HOME"):".");
 #endif
     if(!isdir(d)){ snprintf(d,sizeof d,"%s",path); char*q=strstr(d,"partita.txt"); if(q&&q>d)q[-1]=0; }
     pdfok=0; for(int i=1;i<10&&!pdfok;i++){ // se il file e' aperto in un altro programma prova un altro nome
         if(i==1)snprintf(pdfp,sizeof pdfp,"%s/Tumbulella-cartelle.pdf",d); else snprintf(pdfp,sizeof pdfp,"%s/Tumbulella-cartelle-%d.pdf",d,i);
         FILE*f=UOPEN(pdfp,"wb"); if(!f)continue; size_t n=fwrite(blob+PDFC.off,1,PDFC.len,f); pdfok=fclose(f)==0&&n==PDFC.len; }
+#ifdef ANDROIDAPP
+    if(pdfok)pdfavviso|=2; // l'app lo copia in Download
+#endif
 }
 static void openpdf(void){
-#ifdef _WIN32
+#ifdef ANDROIDAPP
+    pdfavviso|=4;
+#elif defined _WIN32
     HMODULE m=LoadLibraryA("shell32.dll"); void*(WINAPI*x)(HWND,const wchar_t*,const wchar_t*,const wchar_t*,const wchar_t*,int)=m?(void*(WINAPI*)(HWND,const wchar_t*,const wchar_t*,const wchar_t*,const wchar_t*,int))(void*)GetProcAddress(m,"ShellExecuteW"):0;
     wchar_t w[760]; MultiByteToWideChar(CP_UTF8,0,pdfp,-1,w,760); if(x)x(0,L"open",w,0,0,1);
 #else
@@ -262,7 +276,7 @@ static void openpdf(void){
 }
 // ---- installazione su Steam Deck, senza terminale
 static int instmode,inst,ins_ok,ins_steam,ins_art,curI;
-#ifndef _WIN32
+#if !defined _WIN32&&!defined ANDROIDAPP
 static int copyf(const char*a,const char*b,int mode){
     char t[900]; snprintf(t,sizeof t,"%s.tmp",b); FILE*f=fopen(a,"rb"); if(!f)return 0; FILE*g=fopen(t,"wb"); if(!g){fclose(f);return 0;}
     static char buf[1<<16]; size_t n; int ok=1; while((n=fread(buf,1,sizeof buf,f))>0)if(fwrite(buf,1,n,g)!=n){ok=0;break;} if(ferror(f))ok=0; fclose(f); if(fclose(g))ok=0;
@@ -595,7 +609,13 @@ static void draw(void){
         if(mode==PTR)BAR(176,{B,"indietro"}); else if(curO<3)BAR(176,{LEFT,"< > regola"},{B,"indietro"}); else BAR(176,{A,"scegli"},{B,"indietro"}); break; }
     case CARDS: {
         blit(I_title,0,0); dim(90); box(16,30,288,124); txc(2,160,37,pdfok?"Cartelle salvate!":"Non riesco a salvare",GOLD);
-        if(pdfok){ txc(1,160,58,"30 cartelle (3 per foglio A4) e il cartellone",CREAM); txc(1,160,70,"con tutti i 90 numeri: 11 pagine da stampare.",CREAM); txc(1,160,90,"Il file è nella cartella Download:",GREY);
+        if(pdfok){ txc(1,160,58,"30 cartelle (3 per foglio A4) e il cartellone",CREAM); txc(1,160,70,"con tutti i 90 numeri: 11 pagine da stampare.",CREAM); 
+#ifdef ANDROIDAPP
+            txc(1,160,90,indownload?"Il file è nella cartella Download:":"Aprilo per leggerlo o stamparlo:",GREY);
+#else
+            txc(1,160,90,"Il file è nella cartella Download:",GREY);
+#endif
+
             const char*n=strrchr(pdfp,'/'); txc(1,160,102,n?n+1:pdfp,WHITE); menuitem(60,126,200,"Apri il PDF",1,0); }
         else txc(1,160,80,"Controlla lo spazio libero sul disco.",CREAM);
         if(pdfok&&mode!=PTR)BAR(162,{A,"apri"},{B,"indietro"}); else BAR(162,{B,"indietro"}); break; }
@@ -725,10 +745,13 @@ static void step(float dt){
 static int talking(void){return dev&&ch[0].pos<ch[0].s.len;}
 
 // ---------------------------------------------------------------- ingresso
+#ifndef ANDROIDAPP
 static SDL_GameController*pads[8];
+#endif
 static int held,hcnt; static float hrep;
 static void dirpress(int b){held=b;hcnt=0;hrep=.34f;press(b);}
 static SDL_Rect dst;
+#ifndef ANDROIDAPP // su Android tocco, schermo e suono sono in android/
 static void event(SDL_Event*e){
     static int skiptext; int s0=st;
     switch(e->type){
@@ -803,3 +826,4 @@ int main(int argc,char**argv){
     }
     save(); net_off(); if(dev)SDL_CloseAudioDevice(dev); SDL_Quit(); return 0;
 }
+#endif

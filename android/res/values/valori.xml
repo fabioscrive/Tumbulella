@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">\'A tumbulella!</string>
+    <color name="notte">#100818</color>
+    <style name="Gioco" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/notte</item>
+        <item name="android:colorPrimaryDark">@color/notte</item>
+    </style>
+</resources>

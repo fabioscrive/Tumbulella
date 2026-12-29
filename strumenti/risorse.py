@@ -81,7 +81,7 @@ def tone(ns,d,g=.25):
 t=np.arange(int(fs*.9))/fs; bo=np.convolve(r.normal(size=len(t)),np.ones(14)/14,'same')*np.exp(-t*6)*1.3+np.sin(2*np.pi*(70-30*t)*t)*np.exp(-t*7)*.6+r.normal(size=len(t))*np.exp(-((t-.28)/.12)**2)*(r.random(len(t))>.985)*.5
 fx={'ue':rd(R+'/audio/effetti/ue-ue.wav'),'stadio':rd(R+'/audio/effetti/stadio.wav'),'boom':bo*.6,'rattle':rat,'pop':tone([72,84],.05),'bounce':click(520,.5,25,3000),'place':click(900,.45,45,2000),'move':tone([79],.03,.12)[:3500]*np.linspace(1,0,3500),'ok':tone([76,83],.05,.16),'back':tone([71,64],.05,.16),'win':tone([(60,64),(60,64),(60,64),(67,72),(64,67),(67,72,76)],.13),'tomb':tone([(60,64),(64,67),(67,72),(72,76),(67,72),(72,76),(76,79),(79,84),(76,79),(79,84,88)],.14)}
 for i,(k,y) in enumerate(fx.items()): H.append('static const Snd S_%s=%s;'%(k,snd(y)))
-open(R+'/sorgenti/assets.bin','wb').write(blob); open(R+'/sorgenti/assets.h','w').write('\n'.join(H)+'\n'); print(len(blob)/1e6,'MB')
+H.append('#define BLOBLEN %d'%len(blob)); open(R+'/sorgenti/assets.bin','wb').write(blob); open(R+'/sorgenti/assets.h','w').write('\n'.join(H)+'\n'); print(len(blob)/1e6,'MB')
 if '--esporta' in sys.argv:
     g=scene.game().convert('RGBA')
     ic=Image.fromarray(avat.np.asarray(scene.title().crop((130,20,290,180)))).convert('RGBA').resize((128,128),0); P=Image.fromarray(pana.render(1.0,-20,14)); ic.alpha_composite(P.crop((8,10,112,112)),(2,14)); b=scene.tok_big(77); ic.alpha_composite(b.resize((62,68),0),(64,58)); ic.resize((512,512),0).save(R+'/pacchetto/icona.png')

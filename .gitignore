@@ -3,3 +3,6 @@ __pycache__/
 sorgenti/assets.bin
 sorgenti/assets.h
 *.pdb
+*.p12
+*.keystore
+*.idsig

@@ -1,6 +1,6 @@
 # 'A tumbulella!
 
-**La tombola napoletana in stile 16-bit per Windows 11 e Steam Deck (SteamOS).**
+**La tombola napoletana in stile 16-bit per Windows 11, Steam Deck (SteamOS) e tablet Android.**
 di Fabio Bisesti
 
 ![Schermata iniziale](schermate/1-titolo.png)
@@ -13,6 +13,7 @@ Al posto del panariello vero c'è lui: ruota, tira fuori il numero, e una voce l
 |---|---|
 | **Windows 10/11** (64 bit) | [Tumbulella-Windows.zip](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-Windows.zip) |
 | **Steam Deck / SteamOS** | [Tumbulella-SteamDeck.tar.gz](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-SteamDeck.tar.gz) |
+| **Tablet Android** (Android 7 o successivo) | [Tumbulella-Android.apk](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-Android.apk) |
 | **Cartelle da stampare** (PDF) | [Tumbulella-cartelle.pdf](https://github.com/fabioscrive/Tumbulella/raw/main/download/Tumbulella-cartelle.pdf) |
 
 ### Installazione su Windows
@@ -30,6 +31,14 @@ Al posto del panariello vero c'è lui: ruota, tira fuori il numero, e una voce l
 5. Torna alla modalità gioco: **Libreria > Non di Steam**.
 
 Se manca la copertina, apri di nuovo **INSTALLA**: le immagini sono anche nella cartella `immagini-steam`. Se il gioco non compare in Steam, fai tasto destro sull'icona sul desktop e scegli *Aggiungi a Steam*. Se i tasti non rispondono, nelle impostazioni del controller scegli il modello *Gamepad*. Per aggiornare, ripeti gli stessi passi.
+
+### Installazione su tablet Android
+
+1. Apri questa pagina dal tablet e scarica `Tumbulella-Android.apk`.
+2. Tocca il file scaricato. Se Android lo chiede, consenti al browser di **installare app sconosciute**, poi torna indietro.
+3. Premi **Installa**. Se compare un avviso di Play Protect, succede perché l'app non viene dal Play Store.
+
+Si gioca solo con il tocco, in orizzontale. Funziona anche come tabellone per le cartelle virtuali: il tablet mostra il codice QR e gli altri si collegano dallo stesso Wi-Fi. Durante la partita lascia l'app aperta in primo piano.
 
 ## Come si gioca
 
@@ -94,6 +103,7 @@ Su **Windows**, la prima volta, il firewall chiede il permesso: scegli *Consenti
 | `sorgenti/` | Il gioco in C con SDL2 (`main.c`), la parte in rete (`rete.h`), l'installatore per Deck (`inst.c`) e la prova automatica (`test.h`) |
 | `grafica/` | Gli script che disegnano tutto, i caratteri e le immagini in PNG (`immagini/`) |
 | `audio/` | Musiche, effetti, voce napoletana e voce italiana in WAV, con gli script |
+| `android/` | L'app per Android e lo script per ricompilarla (`compila.sh`) |
 | `cartelle/` | Lo script delle cartelle, il PDF e gli stessi numeri in `cartelle.json` |
 | `telefono/` | La pagina delle cartelle virtuali, che il gioco manda ai telefoni |
 | `strumenti/` | `smorfia.py` (i 90 numeri) e `risorse.py` (impacchetta grafica e suoni) |
@@ -123,4 +133,4 @@ Le melodie natalizie sono tradizionali. Il dettaglio, con i componenti di altri 
 
 ---
 
-**In English:** a 16-bit style Neapolitan *tombola* (Italian bingo) number caller for Windows and Steam Deck. It draws the numbers, announces them with their *smorfia* meanings, handles up to 10 players and the prize pot, and prints 30 cards as a PDF, or lets each player use them on a phone or tablet over the local Wi-Fi. Game text is in Italian.
+**In English:** a 16-bit style Neapolitan *tombola* (Italian bingo) number caller for Windows, Steam Deck and Android tablets. It draws the numbers, announces them with their *smorfia* meanings, handles up to 10 players and the prize pot, and prints 30 cards as a PDF, or lets each player use them on a phone or tablet over the local Wi-Fi. Game text is in Italian.

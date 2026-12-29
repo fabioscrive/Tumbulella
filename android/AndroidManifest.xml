@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="it.fabiobisesti.tumbulella" android:versionCode="1" android:versionName="1.0" android:installLocation="auto">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+    <!-- la rete serve solo alle cartelle virtuali, nel Wi-Fi di casa -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:xlargeScreens="true"/>
+    <application android:label="@string/nome" android:icon="@mipmap/icona" android:theme="@style/Gioco" android:isGame="true" android:allowBackup="true" android:hardwareAccelerated="true" android:extractNativeLibs="true">
+        <activity android:name=".Gioco" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|fontScale|locale|layoutDirection|touchscreen">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <provider android:name=".Pdf" android:authorities="it.fabiobisesti.tumbulella.pdf" android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>
