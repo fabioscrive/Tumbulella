@@ -1,5 +1,5 @@
 // Cartelle virtuali: un piccolo server web nella rete di casa. Telefoni e tablet aprono la pagina col codice QR,
-// scelgono le cartelle, segnano i numeri, dichiarano e confermano le vincite. Acceso solo con "Cartelle virtuali".
+// scelgono le cartelle, segnano i numeri e dichiarano le vincite, che il gioco controlla da solo. Acceso solo con "Cartelle virtuali".
 // Tutti i dati della partita si leggono e si cambiano solo tenendo il lucchetto "lk".
 static SDL_mutex*lk; static SOCK lsn=NOSOCK; static SDL_Thread*lth; static SDL_atomic_t nstop,ncli;
 static int port; static char ips[6][20]; static int nip,curip; static char url[60];
@@ -30,22 +30,24 @@ static int rowof(int c,int p,const char*o){ // riga vincente della cartella per 
 static int hasprize(int i,int p,int*card,int*row){char o[91];outs(o);for(int c=0;c<30;c++)if(own[c]==i){int r=rowof(c,p,o);if(r>=0){if(card)*card=c;if(row)*row=r;return 1;}}return 0;}
 static int ncards(int i){int n=0;for(int c=0;c<30;c++)n+=own[c]==i;return n;}
 static int online(void){int m=0;Uint32 t=SDL_GetTicks();for(int i=0;i<np;i++)if(seen[i]&&t-seen[i]<9000)m|=1<<i;return m;}
+static int late(int v){return v<2&&started&&win[v]&&wdr[v]==drawn&&!(st==GAME&&ph!=IDLE);} // assegnata, ma finche' non esce un altro numero ci si puo' aggiungere
 static int locked(void){return started&&(drawn||(st==GAME&&ph!=IDLE));}
 
 // ---- risposte ai telefoni
 typedef struct{char b[16000];size_t n;}Buf;
 static void put(Buf*b,const char*f,...){va_list a;if(b->n+1>=sizeof b->b)return;va_start(a,f);int k=vsnprintf(b->b+b->n,sizeof b->b-b->n,f,a);va_end(a);if(k>0)b->n+=k;if(b->n>=sizeof b->b)b->n=sizeof b->b-1;}
 static void pstr(Buf*b,const char*s){put(b,"\"");for(;*s;s++)if(*s=='"'||*s=='\\')put(b,"\\%c",*s);else if((unsigned char)*s>=32)put(b,"%c",*s);put(b,"\"");}
+static int cantir(void){return started&&st==GAME&&ph==IDLE&&!clm.on&&!tirreq&&drawn<90;}
 static void state(Buf*b,const char*err){
     int s=st==GAME&&ph==SHOW,n=s?cur:drawn?order[drawn-1]:0,on=online();
-    put(b,"{\"g\":%u,\"via\":%d,\"fine\":%d,\"blocco\":%d,\"n\":%d,\"u\":[",gid,started,win[2]!=0,locked(),n);
+    put(b,"{\"tir\":%d,\"puo\":%d,\"g\":%u,\"via\":%d,\"fine\":%d,\"blocco\":%d,\"n\":%d,\"u\":[",tirmode&&started?tir:-1,cantir(),gid,started,win[2]!=0,locked(),n);
     for(int i=0;i<drawn;i++)put(b,"%s%d",i?",":"",order[i]); if(s)put(b,"%s%d",drawn?",":"",cur);
     put(b,"],\"a\":");pstr(b,n?smo(n,0):"");put(b,",\"b\":");pstr(b,n?smo(n,1):"");
     put(b,",\"pl\":[");for(int i=0;i<np;i++){put(b,"%s{\"n\":",i?",":"");pstr(b,pl[i].name);put(b,",\"a\":%d,\"o\":%d}",pl[i].av,on>>i&1);}
     put(b,"],\"own\":[");for(int i=0;i<30;i++)put(b,"%s%d",i?",":"",own[i]);
-    put(b,"],\"win\":[%d,%d,%d],\"pz\":[",win[0],win[1],win[2]);for(int i=0;i<3;i++){if(i)put(b,",");pstr(b,pot?eur(prizev(i)):"");}
+    put(b,"],\"win\":[%d,%d,%d],\"anche\":%d,\"pz\":[",win[0],win[1],win[2],late(0)|late(1)<<1);for(int i=0;i<3;i++){if(i)put(b,",");pstr(b,pot?eur(prizev(i)):"");}
     put(b,"]");
-    if(clm.on){int k=0;put(b,",\"d\":{\"k\":%d,\"p\":%d,\"w\":%d,\"ok\":%d,\"need\":%d,\"c\":[",clm.id,clm.prize,clm.who,clm.ok,on&~clm.who);
+    if(clm.on){int k=0;put(b,",\"d\":{\"k\":%d,\"p\":%d,\"w\":%d,\"c\":[",clm.id,clm.prize,clm.who);
         for(int i=0,c,r;i<np;i++)if(clm.who>>i&1&&hasprize(i,clm.prize,&c,&r))put(b,"%s[%d,%d,%d]",k++?",":"",i,c,r); put(b,"]}");}
     put(b,",\"err\":");pstr(b,err?err:"");put(b,"}");
 }
@@ -57,10 +59,14 @@ static const char*take(int p,const char*q){ // il telefono manda l'elenco comple
     for(int c=0;c<30;c++)if(want>>c&1)own[c]=p;else if(own[c]==p)own[c]=-1; save(); return 0;
 }
 static const char*claim(int p,int v){
-    static const char*no[3]={"La quaterna non c'è ancora","La cinquina non c'è ancora","La tombola non c'è ancora"};
-    if(p<0||p>=np||v<0||v>2)return "Giocatore non trovato"; if(!started)return "La partita è finita"; if(win[v])return "Questa vincita è già stata assegnata";
-    if(!hasprize(p,v,0,0))return no[v]; if(clm.on&&clm.prize!=v)return "C'è già una vincita da confermare: aspetta un attimo";
-    if(!clm.on){clm.on=1;clm.id++;clm.prize=v;clm.who=0;clm.sel=0;} if(!(clm.who>>p&1)){clm.who|=1<<p;clm.ok=0;} return 0; // chi si aggiunge va controllato da tutti
+    static const char*no[3]={"Respinta: la quaterna non c'è","Respinta: la cinquina non c'è","Respinta: la tombola non c'è"}; static float last[MAXP];
+    if(p<0||p>=np||v<0||v>2)return "Giocatore non trovato"; if(!started)return "La partita è finita"; if(!ncards(p))return "Non hai cartelle"; if(win[v]&&!(late(v)&&!(win[v]>>p&1)))return "Questa vincita è già stata assegnata";
+    if(!hasprize(p,v,0,0)){ if(st==GAME&&(!last[p]||clk-last[p]>8)){last[p]=clk;noo.p=p;noo.v=v;noo.t=clk;noosnd=1;} return no[v]; } if(clm.on&&clm.prize!=v)return "C'è già una vincita da confermare: aspetta un attimo";
+    if(!clm.on){clm.on=1;clm.id++;clm.prize=v;clm.add=win[v]!=0;clm.who=win[v];clm.sel=0;clm.t=clk;}
+    if(!(clm.who>>p&1)){clm.who|=1<<p;clm.t=clk;clm.sel=count(clm.who&((1<<p)-1));} return 0; // si mostra la cartella dell'ultimo che ha dichiarato
+}
+static const char*estrai(int p,int d){ // d = numeri gia' visti dal telefono: un doppio tocco non estrae due volte
+    if(!tirmode||p<0||p!=tir)return "Non sei il tiratore"; if(d==drawn&&cantir())tirreq=1; return 0;
 }
 static int sendall(SOCK s,const void*d,size_t n){const char*p=d;while(n){int k=(int)send(s,p,n>65536?65536:(int)n,NOSIG);if(k<=0)return 0;p+=k;n-=k;}return 1;}
 static void reply(SOCK s,const char*code,const char*type,const void*d,size_t n){
@@ -76,10 +82,10 @@ static int SDLCALL client(void*a){
         int ours=0; for(char*p=r;*p&&!ours;p++)ours=!SDL_strncasecmp(p,"\r\nX-Tumbulella:",15);
         size_t z=strcspn(q,"?"); char pa[20]; snprintf(pa,sizeof pa,"%.*s",(int)z,q);
         if(get&&!strcmp(pa,"/"))reply(s,"200 OK","text/html; charset=utf-8",blob+PAGE.off,PAGE.len);
-        else if((get&&!strcmp(pa,"/stato"))||(post&&ours&&(!strcmp(pa,"/prendi")||!strcmp(pa,"/dichiara")||!strcmp(pa,"/conferma")))){
+        else if((get&&!strcmp(pa,"/stato"))||(post&&ours&&(!strcmp(pa,"/prendi")||!strcmp(pa,"/dichiara")||!strcmp(pa,"/estrai")))){
             Buf*b=malloc(sizeof*b); if(b){ b->n=0;b->b[0]=0; const char*e=0; int p=arg(q,"p",-1); SDL_LockMutex(lk);
                 if(p>=0&&p<np){seen[p]=SDL_GetTicks();if(!seen[p])seen[p]=1;}
-                if(pa[1]=='p')e=take(p,q); else if(pa[1]=='d')e=claim(p,arg(q,"v",-1)); else if(pa[1]=='c'){if(clm.on&&arg(q,"k",-1)==clm.id&&p>=0&&p<np&&!(clm.who>>p&1)&&arg(q,"w",-1)==clm.who)clm.ok|=1<<p;}
+                if(pa[1]=='p')e=take(p,q); else if(pa[1]=='d')e=claim(p,arg(q,"v",-1)); else if(pa[1]=='e')e=estrai(p,arg(q,"d",-1));
                 state(b,e); SDL_UnlockMutex(lk); reply(s,"200 OK","application/json; charset=utf-8",b->b,b->n); free(b); } }
         else reply(s,"404 Not Found","text/plain","",0);
     }

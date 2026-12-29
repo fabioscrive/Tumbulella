@@ -157,7 +157,11 @@ static float tkx[91],tky[91];
 // cartelle virtuali: 0 = cartelle reali (di carta), 1 = sui telefoni
 #define MAXC 3                       // cartelle al massimo per giocatore
 static int virt; static signed char own[30]; static unsigned gid; static Uint32 seen[MAXP]; // di chi e' ogni cartella (-1 libera), numero della partita, ultimo contatto
-static struct{int on,id,prize,who,ok,sel;}clm; // vincita dichiarata da un telefono, da confermare
+static struct{int on,id,prize,who,add,sel;float t;}clm; // vincita dichiarata da un telefono: il gioco la controlla da solo
+static int wdr[3]={-1,-1,-1};        // numeri usciti quando la vincita e' stata assegnata
+static struct{int p,v;float t;}noo={0,0,-99}; // ultima dichiarazione respinta, da mostrare
+static int noosnd;
+static int tirmode=1,tir=-1,tirreq; static float tirt=-99; // tiratore: sorteggiato a ogni partita, estrae dal telefono (solo cartelle virtuali)
 static const char*smo(int n,int it){ // con la voce napoletana la scritta segue quello che si sente
     static const struct{int n;const char*t[2];}N[]={{43,{"'Onna Pereta affacciata 'o barcone","donna Pereta affacciata al balcone"}},{67,{"'O purpo int' 'a chitarra","il polpo nella chitarra"}},{77,{"'E riavulille","i diavoletti"}},{82,{"'A tavula apparicchiata","la tavola apparecchiata"}}};
     if(natural)for(unsigned i=0;i<sizeof N/sizeof*N;i++)if(N[i].n==n&&V_nat[n].len)return N[i].t[it];
@@ -171,7 +175,7 @@ enum{IDLE,SPIN,DROP,SHOW,FLY};
 static int st=TITLE,ph=IDLE,cur,quit; static float t0; static float clk;
 static int curT,curP,curD,curW,curK,curM,curE,curO,curV,lobfrom,optback,typed,edit; static int prize; static Player ed;
 static float fx0,fy0;
-static float egg=-1; // il 10: spunta Fabio con la maglia numero 10
+static float egg=-1; // il 10: spunta il personaggio con la maglia numero 10
 
 static char path[600];
 static void save(void){
@@ -180,7 +184,7 @@ static void save(void){
     for(int i=0;i<np;i++)fprintf(f,"%d %s\n",pl[i].av,pl[i].name);
     fprintf(f,"partita %d %d %d %d %d\n",started,drawn,win[0],win[1],win[2]);
     for(int i=0;i<90;i++)fprintf(f,"%d ",order[i]);
-    fprintf(f,"\npiatto %d %d %d\nvoce %d\nvolumi %d %d\n",pot,part[0],part[1],natural,mvol,vvol); fprintf(f,"cartelle %d %u",virt,gid); for(int i=0;i<30;i++)fprintf(f," %d",own[i]); fprintf(f,"\n"); int ok=!ferror(f); if(fclose(f)==0&&ok)urename(tmp,path);
+    fprintf(f,"\npiatto %d %d %d\nvoce %d\nvolumi %d %d\n",pot,part[0],part[1],natural,mvol,vvol); fprintf(f,"cartelle %d %u",virt,gid); for(int i=0;i<30;i++)fprintf(f," %d",own[i]); fprintf(f,"\ntiratore %d %d\n",tirmode,tir); int ok=!ferror(f); if(fclose(f)==0&&ok)urename(tmp,path);
 }
 static void load(void){
     FILE*f=UOPEN(path,"rb"); if(!f)return; int v,n=0,m=1,s,d,w[3],o[90]; char l[128];
@@ -194,7 +198,7 @@ static void load(void){
         int a,q,c; if(fscanf(f," piatto %d %d %d",&a,&q,&c)==3&&a>=0&&a<=MAXPOT&&q>=0&&c>=0&&q+c<=a){pot=a;part[0]=q;part[1]=c;part[2]=a-q-c;}
         if(fscanf(f," voce %d",&a)==1)natural=!!a;
         if(fscanf(f," volumi %d %d",&a,&q)==2){if(a>=0&&a<=10)mvol=a;if(q>=0&&q<=10)vvol=q;}
-        unsigned g; if(fscanf(f," cartelle %d %u",&a,&g)==2){ virt=a==1; gid=g; int h[MAXP]={0}; for(int i=0;i<30;i++){ if(fscanf(f,"%d",&a)!=1)break; own[i]=a>=0&&a<np&&h[a]++<MAXC?a:-1; } }
+        unsigned g; if(fscanf(f," cartelle %d %u",&a,&g)==2){ virt=a==1; gid=g; int h[MAXP]={0}; for(int i=0;i<30;i++){ if(fscanf(f,"%d",&a)!=1)break; own[i]=a>=0&&a<np&&h[a]++<MAXC?a:-1; } if(fscanf(f," tiratore %d %d",&a,&q)==2){tirmode=a!=0;tir=q>=0&&q<np?q:-1;} }
     }
     fclose(f);
 }
@@ -209,13 +213,12 @@ static unsigned rnd(unsigned n){ // casuale uniforme dal sistema
 #endif
     do{ if(!RND4)v=((unsigned)rand()<<16)^(unsigned)rand()^(unsigned)SDL_GetPerformanceCounter(); }while(v>=lim); return v%n;
 }
-static void slot(int r,int*x,int*y){*x=123+r%10*19;*y=6+r/10*17;}
-static int rankof(int n){int r=0;for(int i=0;i<drawn;i++)if(order[i]<n)r++;return r;}
-static void snap(void){for(int i=0;i<drawn;i++){int x,y;slot(rankof(order[i]),&x,&y);tkx[order[i]]=x;tky[order[i]]=y;}}
+static void slot(int n,int*x,int*y){int q=(n-1)%10,r=(n-1)/10;*x=123+q*19+q/5*2;*y=6+r*17+r/3;} // posto fisso sul cartellone
+static void snap(void){for(int i=0;i<drawn;i++){int x,y;slot(order[i],&x,&y);tkx[order[i]]=x;tky[order[i]]=y;}}
 static void newgame(void){
     for(int i=0;i<90;i++)order[i]=i+1;
     for(int i=89;i>0;i--){int j=(int)rnd(i+1),t=order[i];order[i]=order[j];order[j]=t;}
-    drawn=0;win[0]=win[1]=win[2]=0;started=1;ph=IDLE;gid=rnd(1000000000)+1;clm.on=0;save();
+    drawn=0;win[0]=win[1]=win[2]=0;started=1;ph=IDLE;gid=rnd(1000000000)+1;clm.on=0;tir=-1;tirreq=0;wdr[0]=wdr[1]=wdr[2]=-1;save();
 }
 // ---- cartelle in PDF: nella cartella Download
 static char pdfp[760]; static int pdfok;
@@ -342,12 +345,12 @@ static void done(void){
 static void removep(int k){
     for(int i=k;i<np-1;i++)pl[i]=pl[i+1]; np--;
     for(int i=0;i<3;i++){int lo=win[i]&((1<<k)-1),hi=win[i]>>(k+1);win[i]=lo|hi<<k;}
-    for(int i=0;i<30;i++)if(own[i]==k)own[i]=-1;else if(own[i]>k)own[i]--; for(int i=k;i<MAXP-1;i++)seen[i]=seen[i+1]; seen[MAXP-1]=0; clm.on=0;
+    for(int i=0;i<30;i++)if(own[i]==k)own[i]=-1;else if(own[i]>k)own[i]--; for(int i=k;i<MAXP-1;i++)seen[i]=seen[i+1]; seen[MAXP-1]=0; clm.on=0; if(tir==k)tir=-1;else if(tir>k)tir--;
     if(curP>np)curP=np; save(); sfx(S_back,.6f);
 }
 static void draw_number(void){ if(drawn>=90){sfx(S_back,.6f);return;} cur=order[drawn]; ph=SPIN; t0=clk; sfx(S_rattle,.8f); }
 static void settle(void){ // il numero va al suo posto
-    hush(); fx0=160;fy0=66; ph=FLY; t0=clk; drawn++; int x,y; slot(rankof(cur),&x,&y); tkx[cur]=x;tky[cur]=y; save();
+    hush(); fx0=160;fy0=66; ph=FLY; t0=clk; drawn++; int x,y; slot(cur,&x,&y); tkx[cur]=x;tky[cur]=y; save();
 }
 static void grid_nav(int b,int*c,int n){ // 2 colonne x 5
     int o=*c; if(b==UP&&o>=2)o-=2; if(b==DOWN&&o+2<n)o+=2; if(b==LEFT&&o%2)o--; if(b==RIGHT&&o%2==0&&o+1<n)o++;
@@ -361,8 +364,9 @@ static void potadd(int d){
 static void finish(void){ // tombola confermata: la partita e' finita
     win[2]=pend; started=0; save(); sfx(S_tomb,.8f); sayn(93); go(FINALE);
 }
-static void claimok(void){ // vincita confermata, dalla TV o da tutti gli altri telefoni
-    pend=clm.who; prize=clm.prize; clm.on=0; if(prize==2)finish(); else{win[prize]=pend;save();sfx(S_win,.7f);sayn(91+prize);go(PARTY);}
+#define CHK 6.f // secondi del controllo: chi ha vinto con lo stesso numero fa in tempo ad aggiungersi
+static void claimok(void){ // controllo superato
+    pend=clm.who; prize=clm.prize; clm.on=0; if(prize==2)finish(); else{win[prize]=pend;wdr[prize]=drawn;save();sfx(S_win,.7f);sayn(91+prize);go(PARTY);}
 }
 static void press(int b){
     if(b==Y&&st!=NAME&&st!=AVATAR&&st!=ENDQ){music=!music;if(music&&!mvol)mvol=5;save();return;}
@@ -394,17 +398,17 @@ static void press(int b){
         if(b==B||b==START){hush();save();sfx(S_back,.6f);go(optback);} break;
     case CARDS: if(b==A&&pdfok)openpdf(); else if(b==A||b==B||b==START){sfx(S_back,.6f);go(CTYPE);} break;
     case CTYPE:
-        if(b==UP||b==DOWN){curV=wrap(curV+(b==UP?-1:1),4);beep();}
-        if(b==B||b==START||(b==A&&curV==3)){sfx(S_back,.6f);go(TITLE);}
-        else if(b==A){ sfx(S_ok,.6f); if(curV==0){virt=0;net_off();save();} if(curV==1){virt=1;net_on();save();} if(curV==2){if(virt){net_on();lobfrom=1;go(LOBBY);}else{savepdf();go(CARDS);}} } break;
+        if(b==UP||b==DOWN){curV=wrap(curV+(b==UP?-1:1),4+virt);beep();}
+        if(b==B||b==START||(b==A&&curV==3+virt)){sfx(S_back,.6f);go(TITLE);}
+        else if(virt&&curV==2&&(b==A||b==LEFT||b==RIGHT)){tirmode=!tirmode;tir=-1;save();beep();}
+        else if(b==A){ sfx(S_ok,.6f); if(curV==0){virt=0;net_off();save();} if(curV==1){virt=1;net_on();save();} if(curV==2+virt){if(virt){net_on();lobfrom=1;go(LOBBY);}else{savepdf();go(CARDS);}} } break;
     case LOBBY:
         if(b==X&&nip>1){curip=wrap(curip+1,nip);seturl();beep();}
         if((b==A||b==START)&&!np){sfx(S_ok,.6f);curP=0;go(PLAYERS);}
         else if((b==A||b==START)&&lobfrom!=1){sfx(S_ok,.6f);go(GAME);}
         else if(b==A||b==B||b==START){sfx(S_back,.6f);if(!lobfrom)curT=0;go(lobfrom==2?DECL:lobfrom?CTYPE:TITLE);} break;
     case CLAIM:
-        if(b==LEFT||b==RIGHT){clm.sel=wrap(clm.sel+(b==LEFT?-1:1),count(clm.who));beep();}
-        if(clk-t0>.6f){ if(b==A||b==START)claimok(); if(b==B){clm.on=0;sfx(S_back,.6f);go(GAME);} } break;
+        if(b==LEFT||b==RIGHT){clm.sel=wrap(clm.sel+(b==LEFT?-1:1),count(clm.who));clm.t=clk-CHK+2;beep();} break;
     case INST:
         if(b==UP||b==DOWN||b==LEFT||b==RIGHT){curI=!curI;beep();}
         if(b==B)quit=1;
@@ -545,6 +549,15 @@ static void finale(float t){
     if(t>2.4f){ rect(0,174,W,26,INK); rect(0,174,W,1,GOLD); for(int p=0;p<2;p++){ int x=p?162:4; if(!win[p]){snprintf(e,sizeof e,pot?"%s: va alla Tombola":"%s: nessuno",PRZ[p]);tx(1,x,175,e,GREY);continue;} winners(win[p],b,sizeof b); char l[600]; int c=count(win[p]); if(c>1&&pot)snprintf(l,sizeof l,"%s: %d da %s",PRZ[p],c,eur(part[p]/c)); else if(c>1)snprintf(l,sizeof l,"%s: %d vincitori",PRZ[p],c); else if(pot)snprintf(l,sizeof l,"%s: %s, %s",PRZ[p],b,eur(part[p])); else snprintf(l,sizeof l,"%s: %s",PRZ[p],b); tx(1,x,175,l,CREAM);} }
     if(t>3.f)button(100,186,120,13,A,"menù iniziale",1);
 }
+static void stampato(int x,int y,int n){ // cifre strette e alte, come stampate sul cartone
+    static const unsigned char R[11]={0,0,1,1,2,3,3,4,5,6,6}; char b[4]; snprintf(b,4,"%d",n); int w=(int)strlen(b)*7-1; x-=w/2;
+    for(const char*s=b;*s;x+=7){ Gl g=gl(1,gidx(&s)); int t=0; for(int k=0;k<g.w*g.h&&!blob[g.off+k];k++)t=(k+1)/g.w; for(int j=0;j<11;j++)for(int i=0;i<g.w;i++)if(t+R[j]<g.h&&blob[g.off+(t+R[j])*g.w+i]){px(x+i-1,y+j,RGB(168,152,144));px(x+i,y+j,RGB(168,152,144));} }
+}
+static void cartellone(void){ // 90 numeri stampati in grigio: sei cartelle da 15 (3 file da 5), una accanto all'altra
+    const U32 B=RGB(184,32,48),L=RGB(216,184,144); rect(121,5,194,156,B);
+    for(int k=0;k<6;k++){ int x0=k%2?220:123,y0=6+k/2*52; rect(x0,y0+1,93,49,RGB(248,232,200)); for(int i=1;i<5;i++)rect(x0-1+i*19,y0+1,1,49,L); for(int i=1;i<3;i++)rect(x0,y0+i*17,93,1,L); }
+    for(int n=1;n<91;n++){ int x,y; slot(n,&x,&y); stampato(x+8,y+3,n); }
+}
 static void scene_game(void){
     blit(I_game,0,0); char b[40];
     { // bandiera appesa al muro: tricolore in italiano, azzurra in napoletano; si muove appena
@@ -557,8 +570,8 @@ static void scene_game(void){
     snprintf(b,sizeof b,"Estratti %d/90",drawn); txc(1,58,2,b,CREAM);
     int fr=0; float lift=0,sx=0; float t=clk-t0;
     if(st==GAME&&(ph==SPIN||ph==DROP)){fr=(int)((ph==SPIN?t:t+REL/28.f)*28); if(fr>=NFR)fr=0; float u=fr/28.f; if(fr){lift=fr<8?fr/8.f:fr>62?(NFR-fr)/16.f:1; if(fr>8&&fr<46)sx=5*sinf(u*13);} }
-    blit(I_pana[fr],2+(int)sx,36-(int)(lift*14));
-    tokens(ph==FLY&&st==GAME?cur:0);
+    blit(I_pana[fr],2+(int)sx,36-(int)(lift*14)); blit(I_tavg,0,108); // la tavola a fine cenone
+    cartellone(); tokens(ph==FLY&&st==GAME?cur:0);
     strip();
 }
 static void bigtoken(int n,float cx,float cy,float s,float flip){Img m=I_big[n-1]; blits(m,cx,cy,m.w*s,m.h*s*fabsf(flip));}
@@ -566,7 +579,7 @@ static void draw(void){
     nh=0; float t=clk-t0; char b[80];
     switch(st){
     case TITLE: case CONFIRM: titems();
-        blit(I_title,0,0); bulbs(); blit(I_idle[(int)(clk*14)%40],26,78); blit(I_logo,(W-I_logo.w)/2,16+(int)(1.5f*sinf(clk*1.6f)));
+        blit(I_title,0,0); bulbs(); blit(I_idle[(int)(clk*14)%40],26,78); blit(I_tavt,0,144); blit(I_logo,(W-I_logo.w)/2,16+(int)(1.5f*sinf(clk*1.6f)));
         txc(2,82,63,"di Fabio Bisesti",CREAM);
         if(st==TITLE){ int y=nit>6?73:80,PIT=nit>6?16:17; box(152,y-7,160,nit*PIT+13); for(int i=0;i<nit;i++){ const char*s=items[i]==0?"Nuova partita":items[i]==1?"Continua partita":items[i]==2||items[i]==4||items[i]==5?b:items[i]==6?(virt?"Cartelle: virtuali":"Cartelle: reali"):"Esci"; if(items[i]==5)strcpy(b,"Opzioni"); if(items[i]==2)snprintf(b,sizeof b,"Giocatori (%d)",np); if(items[i]==4){if(pot)snprintf(b,sizeof b,"Piatto: %s",eur(pot));else strcpy(b,"Piatto");}; menuitem(158,y+i*PIT,148,s,i==curT,i);}
             button(30,184,104,15,Y,music?"musica: sì":"musica: no",1);
@@ -587,14 +600,15 @@ static void draw(void){
         else txc(1,160,80,"Controlla lo spazio libero sul disco.",CREAM);
         if(pdfok&&mode!=PTR)BAR(162,{A,"apri"},{B,"indietro"}); else BAR(162,{B,"indietro"}); break; }
     case CTYPE: {
-        blit(I_title,0,0); dim(90); box(30,16,260,158); txc(2,160,22,"Cartelle",GOLD); static const char*o[4]={"Cartelle reali","Cartelle virtuali","","Indietro"};
-        for(int i=0;i<4;i++){ int y=46+i*22+(i>1?6:0),sel=i==curV; rect(42,y,236,19,INK); rect(43,y+1,234,17,sel?REDC:PLUM); rect(43,y+1,234,1,sel?RGB(255,120,104):RGB(136,72,120)); hit(42,y,236,19,i);
+        blit(I_title,0,0); dim(90); box(30,12,260,164); txc(2,160,16,"Cartelle",GOLD); static const char*o[2]={"Cartelle reali","Cartelle virtuali"}; int n=4+virt;
+        for(int i=0;i<n;i++){ int y=38+i*21+(i>1?4:0),sel=i==curV; rect(42,y,236,19,INK); rect(43,y+1,234,17,sel?REDC:PLUM); rect(43,y+1,234,1,sel?RGB(255,120,104):RGB(136,72,120)); hit(42,y,236,19,i);
             if(i<2){ int on=i==virt; rect(50,y+4,11,11,INK); rect(51,y+5,9,9,on?GOLD:CREAM); rect(52,y+6,7,7,on?RGB(32,136,56):RGB(56,24,56)); tx(2,70,y+1,o[i],sel?WHITE:on?GOLD:CREAM); }
-            else txc(2,160,y+1,i==2?(virt?"Mostra il codice QR":"Stampa il PDF"):o[i],sel?WHITE:CREAM); }
-        txc(1,160,143,virt?"Ognuno usa il suo telefono o tablet,":"Si gioca con le cartelle di carta:",CREAM); txc(1,160,155,virt?"collegato allo stesso Wi-Fi":"30 cartelle e il cartellone in PDF",GREY);
+            else txc(2,160,y+1,virt&&i==2?(tirmode?"Tiratore: a sorteggio":"Tiratore: solo dalla TV"):i==n-1?"Indietro":virt?"Mostra il codice QR":"Stampa il PDF",sel?WHITE:CREAM); }
+        txc(1,160,149,virt?"Ognuno usa il suo telefono o tablet,":"Si gioca con le cartelle di carta:",CREAM); txc(1,160,161,virt?"collegato allo stesso Wi-Fi":"30 cartelle e il cartellone in PDF",GREY);
         BAR(180,{A,"scegli"},{B,"indietro"}); break; }
     case LOBBY: {
-        blit(I_title,0,0); dim(90); txc(2,160,3,"Cartelle virtuali",GOLD);
+        blit(I_title,0,0); dim(90);
+        if(fmodf(clk,1.2f)<.85f){txc(1,160,0,"Dovete essere tutti sullo stesso Wi-Fi...",GOLD); txc(1,160,11,"compreso il gioco",GOLD);} // lampeggia
         if(!url[0]){ box(30,40,260,90); txc(2,160,50,"Rete non trovata",GOLD); txc(1,160,76,"Collega questo dispositivo al Wi-Fi",CREAM); txc(1,160,88,"di casa e riapri questa schermata.",CREAM); BAR(180,{START,lobfrom==1?"indietro":"gioca"}); break; }
         rect(5,24,150,150,INK); rect(6,25,148,148,WHITE); for(int y=0;y<29;y++)for(int x=0;x<29;x++)if(qr[y][x])rect(22+x*4,41+y*4,4,4,RGB(0,0,0));
         rect(160,24,155,150,INK); rect(161,25,153,148,RGB(56,24,64)); rect(161,25,153,1,GOLD);
@@ -645,14 +659,17 @@ static void draw(void){
         char w[520]; winners(clm.who,w,sizeof w); if(tw(2,w)>300)snprintf(w,sizeof w,"%d giocatori",n); txc(2,160,2,w,WHITE); txc(2,160,19,n>1?DD[clm.prize]:D[clm.prize],GOLD);
         if(hasprize(who,clm.prize,&c,&r)){ static const U32 sc[5]={RGB(200,24,40),RGB(24,96,176),RGB(24,128,72),RGB(184,96,8),RGB(136,40,128)}; char o[91]; outs(o); U32 k=sc[c/6]; rect(38,40,244,86,INK); rect(39,41,242,84,k);
             blits(I_av[pl[who].av],50,49,14,14); tx(1,60,42,pl[who].name,WHITE); snprintf(b,sizeof b,"Serie %c - Cartella %d",'A'+c/6,c+1); tx(1,277-tw(1,b),42,b,WHITE);
-            for(int y=0;y<3;y++)for(int x=0;x<9;x++){ int X0=43+x*26,Y0=56+y*22,v=CARTE[c][y][x],h=r==3||r==y; rect(X0,Y0,26,22,INK); rect(X0+1,Y0+1,24,20,v?(h&&o[v]?GOLD:WHITE):RGB(224,208,216)); if(!v)continue; snprintf(b,sizeof b,"%d",v); txr(2,X0+13-tw(2,b)/2,Y0+2,b,o[v]?RGB(184,16,32):RGB(120,104,120)); } }
-        int need=online()&~clm.who,m=count(need),q=0; if(!m)txc(1,160,140,"Controlla la cartella e conferma",CREAM); else{ snprintf(b,sizeof b,"Confermano %d di %d",count(need&clm.ok),m); txc(1,160,129,b,CREAM); int g=m>8?28:32; for(int i=0;i<np;i++)if(need>>i&1){ int x=160-(m-1)*g/2+q++*g,ok=clm.ok>>i&1; rect(x-13,143,26,26,INK); rect(x-12,144,24,24,ok?GREEN:GREY); blits(I_av[pl[i].av],x,156,22,22); if(ok){rect(x+3,160,11,10,INK);rect(x+4,161,9,8,RGB(32,136,56));for(int j=0;j<2;j++){px(x+6,165+j,WHITE);px(x+7,166+j,WHITE);px(x+8,165+j,WHITE);px(x+9,164+j,WHITE);px(x+10,163+j,WHITE);}} } }
-        if(n>1)BAR(182,{A,"conferma"},{B,"non è valida"},{RIGHT,mode==PTR?"altra cartella":"< > altra cartella"}); else BAR(182,{A,"conferma"},{B,"non è valida"}); break; }
+            float u=clk-clm.t; int k_=0,tot=clm.prize==2?15:NEED[clm.prize],vis=u<.8f?0:(int)((u-.8f)*6)+1,fine=vis>tot+1;
+            for(int y=0;y<3;y++)for(int x=0;x<9;x++){ int X0=43+x*26,Y0=56+y*22,v=CARTE[c][y][x],h=(r==3||r==y)&&v&&o[v]&&k_++<vis; rect(X0,Y0,26,22,INK); rect(X0+1,Y0+1,24,20,v?(h?GOLD:WHITE):RGB(224,208,216)); if(!v)continue; snprintf(b,sizeof b,"%d",v); txr(2,X0+13-tw(2,b)/2,Y0+2,b,h?RGB(184,16,32):RGB(120,104,120)); }
+            if(fine){ float s=clk-clm.t-.8f-(tot+1)/6.f; int w=(int)(124*(s<.15f?s/.15f:1)); rect(160-w/2-2,134,w+4,30,INK); rect(160-w/2,136,w,26,RGB(32,136,56)); rect(160-w/2,136,w,1,GREEN); if(s>.15f)txc(2,160,140,"VALIDA!",WHITE); }
+            else txc(2,160,140,(int)(clk*3)&1?"Controllo...":"Controllo.. ",CREAM); }
+        if(n>1)BAR(182,{RIGHT,mode==PTR?"altra cartella":"< > altra cartella"}); break; }
     case GAME: case DECL: case PARTY:
         scene_game();
         if(st==GAME){ if(ph==IDLE){
                 int on=(int)(clk*2.2f)%4!=0; rect(1,138,114,15,INK); rect(2,139,112,13,RGB(64,24,64)); rect(2,139,112,1,GOLD);
                 if(drawn>=90)txc(1,58,139,"Numeri finiti!",GOLD);
+                else if(virt&&tir>=0){ snprintf(b,sizeof b,"Tira %s",pl[tir].name); int w=tw(1,b)+15,x=58-w/2; blits(I_av[pl[tir].av],x+6,145.5f,12,12); tx(1,x+15,139,b,on?GREEN:CREAM); }
                 else if(mode==PTR)txc(1,58,139,"Estrai numariello",on?GREEN:CREAM);
                 else{ const char*p="A - estrai numariello"; int x=58-tw(1,p)/2; tx(1,x,139,p,CREAM); tx(1,x,139,"A",on?GREEN:RGB(40,136,64)); }
                 hit(0,14,115,139,1000+A); button(1,153,57,12,START,"vincite",1); button(59,153,56,12,X,"ripeti",drawn>0); hit(0,166,320,34,1000+START);
@@ -665,11 +682,13 @@ static void draw(void){
             if(ph==SHOW){ dim(120); float s=1.1f+.05f*sinf(clk*5);
                 for(int i=0;i<16;i++){float a=i*PI/8+clk*.6f; for(int r=56;r<74+(i&1)*8;r++){px(160+(int)(cosf(a)*r),64+(int)(sinf(a)*r*.86f),(r+i)&1?GOLD:RGB(255,168,64));}}
                 bigtoken(cur,160,66,s,1); int w=tw(2,smo(cur,0)),w2=tw(1,smo(cur,1)); if(w2>w)w=w2; w+=28; box(160-w/2,121,w,40); txc(2,160,125,smo(cur,0),GOLD); txc(1,160,145,smo(cur,1),CREAM); hit(0,0,W,H,1000+A);
-                if(cur==10&&egg>=0){ float u=clk-egg,k=u<.16f?u/.16f:u<2.6f?1:u<2.8f?1-(u-2.6f)/.2f:0; k=k*(2-k); int y=H+5-(int)((I_p10.h+5)*k)+4-(u>.16f&&u<.3f?3:0)-(u>=.3f&&u<2.6f?(int)(3*fabsf(sinf(u*9))):0); if(k>0)blit(I_p10,W-I_p10.w+(int)((1-k)*40),y);
-                    if(u>.12f&&u<2.6f)txbig(150,168,"Toostieee!",1,clk*14); }
+                if(cur==10&&egg>=0){ float u=clk-egg,k=u<.16f?u/.16f:u<3.8f?1:u<4.f?1-(u-3.8f)/.2f:0; k=k*(2-k); int y=H+5-(int)((I_p10.h+5)*k)+4-(u>.16f&&u<.3f?3:0)-(u>=.3f&&u<3.8f?(int)(3*fabsf(sinf(u*9))):0); if(k>0)blit(I_p10,W-I_p10.w+(int)((1-k)*40),y);
+                    if(u>.12f&&u<3.8f)txbig(150,168,"OLE' Diego!",1,clk*14); }
             }
             if(ph==FLY){ float u=t/.42f; if(u>1)u=1; float e=u*u*(3-2*u); bigtoken(cur,fx0+(tkx[cur]+8.5f-fx0)*e,fy0+(tky[cur]+9-fy0)*e-20*sinf(u*PI),1.1f+(.2f-1.1f)*e,1); }
         }
+        if(st==GAME&&virt&&tir>=0&&clk-tirt<4.f&&clk-noo.t>3.5f){ char q[80]; snprintf(q,sizeof q,"Il tiratore è %s!",pl[tir].name); int w=tw(2,q)+44; rect(160-w/2,4,w,28,INK); rect(161-w/2,5,w-2,26,RGB(32,136,56)); rect(161-w/2,5,w-2,1,GREEN); blits(I_av[pl[tir].av],160-w/2+16,18,22,22); tx(2,160-w/2+32,9,q,WHITE); }
+        if(st==GAME&&clk-noo.t<3.5f&&noo.p<np){ static const char*const D[3]={"la quaterna non c'è!","la cinquina non c'è!","la tombola non c'è!"}; char q[80]; snprintf(q,sizeof q,"%s, %s",pl[noo.p].name,D[noo.v]); int w=tw(2,q)+44,sx=clk-noo.t<.5f?(int)(4*sinf(clk*50)):0; rect(160-w/2+sx,4,w,28,INK); rect(161-w/2+sx,5,w-2,26,REDC); rect(161-w/2+sx,5,w-2,1,RGB(255,120,104)); blits(I_av[pl[noo.p].av],160-w/2+16+sx,18,22,22); tx(2,160-w/2+32+sx,9,q,WHITE); }
         if(st==DECL){ dim(110); nh=0; const char*o[6]={"Dichiara Quaterna","Dichiara Cinquina","Dichiara Tombola","Opzioni",virt?"Codice QR":"Menù iniziale","Menù iniziale"}; int n=5+virt,y0=virt?38:46,z=virt?17:18; if(virt)box(62,12,196,146);else box(62,20,196,136); txc(2,160,virt?17:25,"Vincite",GOLD);
             for(int i=0;i<n;i++){int off=i<3&&(!np||drawn<NEED[i]); menuitem(72,y0+i*z+(i>2?4:0),176,o[i],i==curD,i); if(off){ if(i==curD){rect(73,y0+1+i*z,174,15,RGB(96,80,96));} txc(2,160,y0-1+i*z,o[i],RGB(152,128,152)); }}
             if(!np)txc(1,160,virt?145:141,"Aggiungi i giocatori dal menù iniziale",CREAM); else if(curD<3&&drawn<NEED[curD]){snprintf(b,sizeof b,"Servono almeno %d numeri estratti",NEED[curD]);txc(1,160,virt?145:141,b,GOLD);} button(92,160,136,15,B,"torna alla partita",1); }
@@ -689,15 +708,19 @@ static void step(float dt){
     if(st==GAME){
         if(ph==SPIN&&t>=REL/28.f){ph=DROP;t0=clk;sfx(S_pop,.5f);}
         else if(ph==DROP){ static int bn; if(t<.3f)bn=0; if(t>.32f&&bn==0){bn=1;sfx(S_bounce,.6f);} if(t>.62f&&bn==1){bn=2;sfx(S_pop,.4f);} if(t>=1.12f){ph=SHOW;t0=clk;egg=-1;sayn(cur);} }
-        else if(ph==SHOW){ static float q; if(talking())q=clk; if(t>1.2f&&clk-q>.45f){ if(cur==10&&egg<0){egg=clk;sfx(S_toast,vvol/8.f);} else if(cur!=10||clk-egg>3.f)settle(); } }
+        else if(ph==SHOW){ static float q; if(talking())q=clk; if(t>1.2f&&clk-q>.45f){ if(cur==10&&egg<0){egg=clk;sfx(S_stadio,vvol/8.f);} else if(cur!=10||clk-egg>4.2f)settle(); } }
         else if(ph==FLY&&t>=.42f){ph=IDLE;t0=clk;sfx(S_place,.7f);}
     }
     if(st==INST&&inst==1&&t>.0f){ static float w; w+=dt; if(w>.35f){install();inst=2;curI=0;} }
     if(st==PARTY&&t>5.5f)go(GAME);
     if(st==LOBBY){ static float w; w+=dt; if(w>4){w=0;findips();} } // il Wi-Fi puo' arrivare dopo
-    if(clm.on){ if(!virt||!started||win[clm.prize]){clm.on=0;if(st==CLAIM)go(GAME);} else if(st==GAME&&ph==IDLE){hush();sfx(S_win,.35f);go(CLAIM);} else if(st==CLAIM&&t>4.f){int need=online()&~clm.who;if(need&&!(need&~clm.ok))claimok();} } // 4 secondi per chi ha vinto con lo stesso numero
+    if(clm.on){ if(!virt||!started||(win[clm.prize]&&!clm.add)){clm.on=0;if(st==CLAIM)go(GAME);} else if(st==GAME&&ph==IDLE){hush();sfx(S_win,.35f);go(CLAIM);clm.t=clk;} else if(st==CLAIM){ static int k0; float u=clk-clm.t; int k=u<.8f?0:(int)((u-.8f)*6)+1; if(k>15)k=15; if(k<k0)k0=0; if(k>k0){k0=k; if(k<=(clm.prize==2?15:NEED[clm.prize]))sfx(S_place,.4f);} if(u>CHK)claimok(); } }
+    if(virt&&tirmode&&started&&st==GAME&&tir<0){ // sorteggio fra chi e' collegato e ha le cartelle
+        int m=online(),c[MAXP],n=0; for(int i=0;i<np;i++)if(m>>i&1&&ncards(i))c[n++]=i; if(n){tir=c[rnd(n)];tirt=clk;sfx(S_ok,.6f);save();} }
+    if(tirreq){ tirreq=0; if(st==GAME&&ph==IDLE&&!clm.on&&drawn<90)draw_number(); }
+    if(noosnd){noosnd=0;sfx(S_ue,.8f);}
     if(st==FINALE){ static int last; int k=t<.5f?0:(int)((t-.5f-.22f*FWP)/(FWP/NFW)+1); if(t<.3f)last=0; if(k!=last){last=k; if(k>0)sfx(S_boom,k%2?.35f:.22f);} }
-    for(int i=0;i<drawn;i++){int n=order[i],x,y;slot(rankof(n),&x,&y); float k=1-expf(-dt*14); tkx[n]+=(x-tkx[n])*k; tky[n]+=(y-tky[n])*k; if(fabsf(x-tkx[n])<.4f)tkx[n]=x; if(fabsf(y-tky[n])<.4f)tky[n]=y;}
+    for(int i=0;i<drawn;i++){int n=order[i],x,y;slot(n,&x,&y); float k=1-expf(-dt*14); tkx[n]+=(x-tkx[n])*k; tky[n]+=(y-tky[n])*k; if(fabsf(x-tkx[n])<.4f)tkx[n]=x; if(fabsf(y-tky[n])<.4f)tky[n]=y;}
 }
 static int talking(void){return dev&&ch[0].pos<ch[0].s.len;}
 

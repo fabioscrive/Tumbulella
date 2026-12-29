@@ -9,7 +9,7 @@
 :root{--ink:#1c0e1c;--cream:#fff0d0;--gold:#ffd860;--red:#c81828;--plum:#582850;--night:#1c0e2c;--grey:#b8a8b8}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--night);color:var(--cream);font:22px/1.15 jer,sans-serif;min-height:100vh;padding:0 max(10px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:manipulation}
+body{background:var(--night);color:var(--cream);font:22px/1.15 jer,sans-serif;min-height:100vh;padding:0 max(10px,env(safe-area-inset-right)) calc(180px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
@@ -51,7 +51,7 @@ p.sub{text-align:center;margin:0 auto 14px;max-width:30em}
 #usciti{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:560px;margin:0 auto 16px}
 #usciti i{background:#38203c;color:#907890;font:normal 16px/2 slab;text-align:center}#usciti i.u{background:var(--cream);color:#b01020}
 #premi{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:12px 0}#premi .v{color:var(--gold)}
-#sotto{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--ink);border-top:2px solid var(--gold);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
+#sotto .btn{flex:1 1 0;max-width:260px;padding:10px 4px;font-size:clamp(20px,6vw,26px)}#sotto .tira{flex:1 0 100%;max-width:530px;min-height:64px;font-size:30px}#sotto{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--ink);border-top:2px solid var(--gold);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
 #velo{position:fixed;inset:0;z-index:5;background:#1c0e2cf4;overflow:auto;padding:20px 10px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 #velo>:first-child{margin-top:auto}#velo>:last-child{margin-bottom:auto}
 #velo h2{font:400 42px/1 jer;color:var(--gold)}#velo .carta{width:min(100%,560px);text-align:left}
@@ -74,9 +74,9 @@ p.sub{text-align:center;margin:0 auto 14px;max-width:30em}
 const C=@CARTELLE@,COL=[['#c4182c','#fbe9e7'],['#1560b0','#e6f0fa'],['#1b7f4b','#e6f4ec'],['#b8600a','#fcf0e0'],['#8a2a84','#f6e8f5']],MAX=3;
 const P=['Quaterna','Cinquina','Tombola'],SERVE=[4,5,15],$=q=>document.querySelector(q),ac=new(window.AudioContext||window.webkitAudioContext)();
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('tmb-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('tmb-'+k,JSON.stringify(v))}catch(e){}}};
-let suono=null;ac.decodeAudioData(Uint8Array.from(atob('@UE@'.split(',')[1]),c=>c.charCodeAt(0)).buffer,b=>suono=b);
+let suono=null,inCorso=null;ac.decodeAudioData(Uint8Array.from(atob('@UE@'.split(',')[1]),c=>c.charCodeAt(0)).buffer,b=>suono=b);
 for(const e of['pointerdown','touchend','click'])addEventListener(e,()=>{if(ac.state!=='running')ac.resume().catch(()=>{})},{capture:true,passive:true}); // i telefoni sbloccano l'audio al primo tocco
-let S=null,io=mem.get('io',null),me=-1,sel=null,cambio=false,aiuto=mem.get('aiuto',false),segni={},giro='',giu=0,ultima=null,vinte=null,tmsg,tvelo,festa=null;
+let S=null,io=mem.get('io',null),me=-1,sel=null,cambio=false,aiuto=mem.get('aiuto',false),segni={},giro='',giu=0,ultima=null,vinte=null,tiratore=0,tmsg,tvelo,festa=null;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const avatar=(a,s)=>{const e=el('span','av');e.style.cssText=`--s:${s}px;background-position:${a%8/7*100}% ${a>7?100:0}%`;return e};
 // ricostruisce solo cio' che cambia: un tocco non va perso se intanto arriva un aggiornamento
@@ -85,7 +85,7 @@ const bot=(t,c,f)=>{const b=el('button','btn '+(c||''),t);b.onclick=f;return b};
 const mie=()=>S?S.own.flatMap((p,c)=>p===me?[c]:[]):[],in_=(m,i)=>m>>i&1,conta=m=>{let n=0;for(;m;m&=m-1)n++;return n};
 const nomi=m=>{const l=S.pl.filter((_,i)=>in_(m,i)).map(p=>p.n);return l.length>1?l.slice(0,-1).join(', ')+' e '+l.at(-1):l[0]||''};
 function avviso(t){const m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(tmsg);tmsg=setTimeout(()=>m.hidden=true,2600)}
-function rimprovero(t){if(suono){const x=ac.createBufferSource();x.buffer=suono;x.connect(ac.destination);x.start();document.body.dataset.ue=+(document.body.dataset.ue||0)+1}navigator.vibrate?.([90,60,140]);avviso(t)}
+function rimprovero(t){if(suono){try{inCorso?.stop()}catch(e){}const x=inCorso=ac.createBufferSource();x.buffer=suono;x.connect(ac.destination);x.start();document.body.dataset.ue=+(document.body.dataset.ue||0)+1}navigator.vibrate?.([90,60,140]);avviso(t)}
 async function chiedi(u,post){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
   try{const r=await fetch(u,{method:post?'POST':'GET',headers:post?{'X-Tumbulella':'1'}:{},cache:'no-store',signal:c.signal});if(!r.ok)throw 0;const s=await r.json();giu=0;arriva(s);return s}
@@ -98,7 +98,7 @@ function arriva(s){
   // un numero segnato deve essere uscito: qui e in tocca() non ci sono eccezioni
   if(S.blocco){sel=null;cambio=false}
   if(vinte)for(let p=0;p<3;p++)if(S.win[p]&&S.win[p]!==vinte[p]){festa={p,m:S.win[p]};clearTimeout(tvelo);tvelo=setTimeout(()=>{festa=null;disegna()},p===2?15000:5000)}
-  if(ultima&&!S.d&&!festa&&!S.win[ultima.p])avviso(P[ultima.p]+' non confermata');
+  if(S.tir===me&&me>=0&&tiratore!==S.g){tiratore=S.g;navigator.vibrate?.([200,100,200]);avviso('Sei tu il tiratore!')}
   if(S.d&&ultima?.k!==S.d.k)navigator.vibrate?.(200);
   vinte=[...S.win];ultima=S.d||null;disegna();
 }
@@ -143,31 +143,29 @@ async function tocca(c,n){
   }
   segni[c]=[...new Set([...(segni[c]||[]),n])];salva();disegna();
 }
+const aperta=p=>!S.win[p]||in_(S.anche,p)&&!in_(S.win[p],me);
 function fatta(p){const u=new Set(S.u);return mie().some(c=>{const m=(segni[c]||[]).filter(n=>u.has(n)),r=C[c].map(r=>r.filter(n=>n&&m.includes(n)).length);return p<2?r.some(n=>n>=SERVE[p]):m.length===15})}
 async function dichiara(p){const s=await chiedi(`/dichiara?p=${me}&v=${p}`,1);if(!s)avviso('Il gioco non risponde');else if(s.err)rimprovero(s.err)}
 function dGioca(so){
   $('#num').textContent=S.n||'-';$('#smo b').textContent=S.n?S.a:'Pronti!';$('#smo span').textContent=S.n?S.b:'Aspettiamo il primo numero';
   const i=$('#io');i.replaceChildren(avatar(S.pl[me].a,40),el('div','',io.n));
   const l=mie();const us=new Set(S.u);agg('.carte',[me,l,l.map(c=>(segni[c]||[]).filter(n=>us.has(n))),aiuto&&S.u],()=>l.length?l.map(c=>carta(c,-1,true)):[el('p','sub','La partita è già cominciata: potrai prendere le cartelle alla prossima.')]);
-  $('#premi').replaceChildren(...P.map((t,p)=>el('span',S.win[p]?'v':'',t+(S.pz[p]?' '+S.pz[p]:'')+(S.win[p]?': '+nomi(S.win[p]):''))));
+  $('#premi').replaceChildren(...(S.tir>=0?[el('span','',S.tir===me?'Il tiratore sei tu':'Tira '+S.pl[S.tir].n)]:[]),...P.map((t,p)=>el('span',S.win[p]?'v':'',t+(S.pz[p]?' '+S.pz[p]:'')+(S.win[p]?': '+nomi(S.win[p]):''))));
   $('#aiuto').textContent='Aiuto: '+(aiuto?'sì':'no');$('#cambia').hidden=!!S.blocco;$('#esci').hidden=false;
   const u=new Set(S.u);$('#usciti').replaceChildren(...Array.from({length:90},(_,n)=>el('i',u.has(n+1)?'u':'',n+1)));
   if(S.fine)so.append(el('span','','Partita finita. Le cartelle restano per la prossima.'));
-  else if(l.length&&S.via){for(let p=2;p>=0;p--)if(!S.win[p]&&fatta(p))so.append(bot('Dichiara '+P[p]+'!','',()=>dichiara(p)));if(!so.children.length)so.append(el('span','','Tocca i numeri quando escono'))}
+  else if(l.length&&S.via){if(S.tir===me){const b=bot(S.puo?'Estrai il numero':'Aspetta...','si tira',async()=>{b.disabled=true;b.textContent='Aspetta...';if(!await chiedi(`/estrai?p=${me}&d=${S.u.length}`,1))avviso('Il gioco non risponde')});b.disabled=!S.puo;so.append(b)}for(let p=0;p<3;p++)if(aperta(p))so.append(bot(P[p]+'!',fatta(p)?'':'alt',()=>dichiara(p)))}
 }
-const conto=d=>conta(d.need)?`Confermati ${conta(d.ok&d.need)} di ${conta(d.need)}. Vale anche la conferma dalla TV.`:'Si conferma dalla TV';
 function velo(){
-  const v=$('#velo'),d=S.d,kv=JSON.stringify([me,festa,d&&[d.k,d.w,d.c,in_(d.ok,me),fatta(d.p)]]);
-  if(d&&kv===chiavi.velo){v.lastChild.textContent=conto(d);return}chiavi.velo=kv;v.replaceChildren();
+  const v=$('#velo'),d=S.d,kv=JSON.stringify([me,festa,d&&[d.k,d.w,d.c,fatta(d.p)]]);
+  if(d&&kv===chiavi.velo)return;chiavi.velo=kv;v.replaceChildren();
   if(me<0||(!d&&!festa)){v.hidden=true;document.body.style.overflow='';return}
   v.hidden=false;document.body.style.overflow='hidden';
   if(!d){v.append(el('h2','',P[festa.p]+'!'),el('p','',nomi(festa.m)),bot('Continua','alt',()=>{festa=null;disegna()}));const p=S.pz[festa.p];if(p)v.insertBefore(el('p','',(conta(festa.m)>1?'Premio da dividere: ':'Vince ')+p),v.lastChild);return}
   const mio=in_(d.w,me);
-  v.append(el('h2','',P[d.p]+'!'),el('p','',mio?'L\'hai dichiarata'+(conta(d.w)>1?', insieme ad altri':'')+'. Aspettiamo la conferma.':nomi(d.w)+(conta(d.w)>1?' dichiarano':' dichiara')+' la '+P[d.p].toLowerCase()+'. Controlla la cartella.'));
+  v.append(el('h2','',P[d.p]+'!'),el('p','',mio?'L\'hai dichiarata'+(conta(d.w)>1?', insieme ad altri':'')+'. Il gioco sta controllando.':nomi(d.w)+(conta(d.w)>1?' dichiarano':' dichiara')+' la '+P[d.p].toLowerCase()+'. Il gioco sta controllando.'));
   for(const[p,c,r]of d.c)v.append(carta(c,r,false,S.pl[p].n));
-  if(!mio){if(in_(d.ok,me))v.append(el('p','','Hai confermato.'));else v.append(bot('CONFERMA VINCITA','si',()=>chiedi(`/conferma?p=${me}&k=${d.k}&w=${d.w}`,1)));
-    if(fatta(d.p))v.append(bot('Ce l\'ho anch\'io!','',()=>dichiara(d.p)))}
-  v.append(el('p','',conto(d)));
+  if(!mio&&fatta(d.p))v.append(bot('Ce l\'ho anch\'io!','',()=>dichiara(d.p)));
 }
 $('#aiuto').onclick=()=>{aiuto=!aiuto;mem.set('aiuto',aiuto);disegna()};
 $('#vedi').onclick=()=>{const u=$('#usciti');u.hidden=!u.hidden;if(!u.hidden)u.scrollIntoView({block:'nearest'})};

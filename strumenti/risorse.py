@@ -29,10 +29,10 @@ many('pana',[Image.fromarray(pana.render(*a)) for a in seq])
 many('idle',[Image.fromarray(pana.render(2*math.pi*i/40,-8,14)) for i in range(40)])
 s,t,p=seq[REL]; M=pana.rot('x',math.radians(p))@pana.rot('z',math.radians(-t))@pana.rot('x',math.radians(90)); v=M@np.array([0,0,-.5]); 
 H.append('#define NFR %d\n#define REL %d\n#define MOUTHX %d\n#define MOUTHY %d'%(FR,REL,56+v[0]*84,56-v[1]*84))
-many('flag',[scene.flag('it'),scene.flag('na')]); import numero10; one('p10',numero10.make()); many('small',[scene.tok_small(n) for n in range(1,91)]); many('big',[scene.tok_big(n) for n in range(1,91)])
+many('flag',[scene.flag('it'),scene.flag('na')]); import numero10; import tavola; one('tavg',tavola.partita()); one('tavt',tavola.titolo()); one('p10',numero10.make()); many('small',[scene.tok_small(n) for n in range(1,91)]); many('big',[scene.tok_big(n) for n in range(1,91)])
 many('av',[avat.mk(b,f) for n,b,f in avat.A]); H.append('static const char*AVN[]={%s};'%','.join('"%s"'%a[0] for a in avat.A))
 aa=['.XXX.','....X','.XXXX','X...X','.XXXX']
-FIX={'0':['.XXX.','X...X','X...X','X...X','X...X','X...X','.XXX.'],'2':['.XXX.','X...X','....X','..XX.','.X...','X....','XXXXX'],'3':['XXXX.','....X','....X','.XXX.','....X','....X','XXXX.'],'5':['XXXXX','X....','XXXX.','....X','....X','X...X','.XXX.'],
+FIX={'1':['..X..','.XX..','..X..','..X..','..X..','..X..','.XXX.'],'4':['...X.','..XX.','.X.X.','X..X.','XXXXX','...X.','...X.'],'7':['XXXXX','....X','...X.','...X.','..X..','..X..','..X..'],'0':['.XXX.','X...X','X...X','X...X','X...X','X...X','.XXX.'],'2':['.XXX.','X...X','....X','..XX.','.X...','X....','XXXXX'],'3':['XXXX.','....X','....X','.XXX.','....X','....X','XXXX.'],'5':['XXXXX','X....','XXXX.','....X','....X','X...X','.XXX.'],
 '6':['.XXX.','X....','X....','XXXX.','X...X','X...X','.XXX.'],'8':['.XXX.','X...X','X...X','.XXX.','X...X','X...X','.XXX.'],'9':['.XXX.','X...X','X...X','.XXXX','....X','....X','.XXX.'],'€':['..XXX','.X...','XXXX.','.X...','XXXX.','.X...','..XXX'],
 'E':['XXXXX','X....','X....','XXXX.','X....','X....','XXXXX'],'F':['XXXXX','X....','X....','XXXX.','X....','X....','X....'],'B':['XXXX.','X...X','X...X','XXXX.','X...X','X...X','XXXX.'],'a':aa,'à':['.X...','..X..','.....']+aa}
 CH=[chr(c) for c in range(32,127)]+list('àèéìòùÀÈÉÌÒÙ€')
@@ -79,14 +79,14 @@ def tone(ns,d,g=.25):
             t=np.arange(int(fs*(d*1.0+.55)))/fs; w=440*2**((q-69)/12); v=sum(np.sin(2*np.pi*w*k*t)/k for k in(1,2,3,4,5))*np.minimum(t/.005,1)*np.exp(-t*6)*g*.6; k=int(i*d*fs); y[k:k+len(v)]+=v[:len(y)-k]
     return np.tanh(y)
 t=np.arange(int(fs*.9))/fs; bo=np.convolve(r.normal(size=len(t)),np.ones(14)/14,'same')*np.exp(-t*6)*1.3+np.sin(2*np.pi*(70-30*t)*t)*np.exp(-t*7)*.6+r.normal(size=len(t))*np.exp(-((t-.28)/.12)**2)*(r.random(len(t))>.985)*.5
-fx={'toast':rd(R+'/audio/effetti/toostieee.wav')*.95,'boom':bo*.6,'rattle':rat,'pop':tone([72,84],.05),'bounce':click(520,.5,25,3000),'place':click(900,.45,45,2000),'move':tone([79],.03,.12)[:3500]*np.linspace(1,0,3500),'ok':tone([76,83],.05,.16),'back':tone([71,64],.05,.16),'win':tone([(60,64),(60,64),(60,64),(67,72),(64,67),(67,72,76)],.13),'tomb':tone([(60,64),(64,67),(67,72),(72,76),(67,72),(72,76),(76,79),(79,84),(76,79),(79,84,88)],.14)}
+fx={'ue':rd(R+'/audio/effetti/ue-ue.wav'),'stadio':rd(R+'/audio/effetti/stadio.wav'),'boom':bo*.6,'rattle':rat,'pop':tone([72,84],.05),'bounce':click(520,.5,25,3000),'place':click(900,.45,45,2000),'move':tone([79],.03,.12)[:3500]*np.linspace(1,0,3500),'ok':tone([76,83],.05,.16),'back':tone([71,64],.05,.16),'win':tone([(60,64),(60,64),(60,64),(67,72),(64,67),(67,72,76)],.13),'tomb':tone([(60,64),(64,67),(67,72),(72,76),(67,72),(72,76),(76,79),(79,84),(76,79),(79,84,88)],.14)}
 for i,(k,y) in enumerate(fx.items()): H.append('static const Snd S_%s=%s;'%(k,snd(y)))
 open(R+'/sorgenti/assets.bin','wb').write(blob); open(R+'/sorgenti/assets.h','w').write('\n'.join(H)+'\n'); print(len(blob)/1e6,'MB')
 if '--esporta' in sys.argv:
     g=scene.game().convert('RGBA')
     ic=Image.fromarray(avat.np.asarray(scene.title().crop((130,20,290,180)))).convert('RGBA').resize((128,128),0); P=Image.fromarray(pana.render(1.0,-20,14)); ic.alpha_composite(P.crop((8,10,112,112)),(2,14)); b=scene.tok_big(77); ic.alpha_composite(b.resize((62,68),0),(64,58)); ic.resize((512,512),0).save(R+'/pacchetto/icona.png')
     d=R+'/grafica/immagini/'; q=lambda im:scene.q15(im.convert('RGBA'))
-    for n,im in(('sfondo-gioco',scene.game()),('sfondo-titolo',scene.title()),('logo',scene.logo()),('scritta-tombola',scene.logo('TOMBOLA!',44)),('bandiera-italiano',scene.flag('it')),('bandiera-napoletano',scene.flag('na')),('numero10',numero10.make())): q(im).save(d+n+'.png')
+    for n,im in(('sfondo-gioco',scene.game()),('sfondo-titolo',scene.title()),('logo',scene.logo()),('scritta-tombola',scene.logo('TOMBOLA!',44)),('bandiera-italiano',scene.flag('it')),('bandiera-napoletano',scene.flag('na')),('numero10',numero10.make()),('tavola-partita',tavola.partita()),('tavola-titolo',tavola.titolo())): q(im).save(d+n+'.png')
     def foglio(L,c):
         w,h=L[0].size; o=Image.new('RGBA',(w*c,h*((len(L)+c-1)//c)))
         for k,im in enumerate(L): o.paste(q(im),(k%c*w,k//c*h))

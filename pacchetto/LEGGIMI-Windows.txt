@@ -55,16 +55,24 @@ PRIMA DI COMINCIARE:
   ognuno sceglie il suo nome da quell'elenco.
 Poi, con "Nuova partita" compare un codice QR: si inquadra,
 si tocca il proprio nome e si scaricano da 1 a 3 cartelle. I numeri si
-segnano col dito, solo se sono usciti. Con quaterna, cinquina o tombola
-compare il tasto Dichiara: la vincita vale se la confermi dalla TV oppure
-se tutti gli altri giocatori collegati premono CONFERMA VINCITA.
+segnano col dito, solo se sono usciti. Chi ha vinto preme Quaterna,
+Cinquina o Tombola: il gioco controlla le cartelle da solo e assegna la
+vincita, oppure la respinge.
+Tiratore: a ogni partita il gioco sorteggia chi estrae i numeri dal suo
+telefono. Dal gioco si puo' estrarre comunque. Per estrarre solo dal
+gioco: Cartelle > Tiratore: solo dalla TV.
 Il codice QR si rivede con START durante la partita.
 La prima volta Windows chiede il permesso per la rete: scegli "Consenti
 accesso" per le reti private, altrimenti i telefoni non si collegano.
+
+LICENZA
+Progetto open source, (c) 2026 Fabio Bisesti. Codice: licenza MIT.
+Grafica, cartelle e arrangiamenti: CC BY 4.0. Voce e ritratto di Fabio:
+solo insieme al gioco e alle sue versioni modificate. Testi e sorgenti:
+https://github.com/fabioscrive/Tumbulella
 
 COMPONENTI
 SDL2 (licenza zlib). Voce sintetica: Piper, voce it_IT-dii (OpenVoiceOS),
 licenza CC BY-NC-SA 4.0: solo uso non commerciale.
 https://creativecommons.org/licenses/by-nc-sa/4.0/
-Grido del 10: Kokoro-82M (Apache 2.0).
 Caratteri: Pixelify Sans, Jersey 10, Tiny5, Alfa Slab One (SIL OFL 1.1).

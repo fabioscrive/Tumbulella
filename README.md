@@ -5,7 +5,7 @@ di Fabio Bisesti
 
 ![Schermata iniziale](schermate/1-titolo.png)
 
-Al posto del panariello vero c'è lui: ruota, tira fuori il numero, e una voce lo annuncia con la smorfia. I numeri estratti si dispongono sul panno in ordine crescente.
+Al posto del panariello vero c'è lui: ruota, tira fuori il numero, e una voce lo annuncia con la smorfia. I numeri estratti vanno al loro posto sul cartellone, come in quello vero.
 
 ## Scarica
 
@@ -68,15 +68,16 @@ Ognuno gioca dal suo telefono o tablet, senza installare niente.
 1. Quando i giocatori ci sono tutti, scegli *Cartelle > Cartelle virtuali* e premi *Nuova partita*: compare un codice QR.
 2. Ognuno lo inquadra, tocca il suo nome e scarica da 1 a 3 cartelle, le stesse 30 del PDF. Una cartella può averla un solo giocatore; si cambiano finché non esce il primo numero.
 3. Si segna toccando il numero. Se non è ancora uscito non si può segnare, e il telefono protesta: *Uè uè!*
-4. Con quattro numeri in fila, cinque o la cartella piena compare il tasto **Dichiara**. Il gioco controlla la cartella e la mostra sulla TV e su tutti i telefoni.
-5. La vincita vale quando la confermi dalla TV, oppure quando tutti gli altri giocatori collegati premono **CONFERMA VINCITA**. Chi ha vinto con lo stesso numero può aggiungersi.
+4. A ogni partita il gioco sorteggia un **tiratore** fra i giocatori collegati: è lui che estrae i numeri, dal suo telefono, con il tasto **Estrai il numero**. Dal gioco si può estrarre comunque, per esempio se il suo telefono si spegne. Per estrarre solo dal gioco scegli *Tiratore: solo dalla TV* nella voce *Cartelle*.
+5. Chi ha vinto preme **Quaterna!**, **Cinquina!** o **Tombola!** I tasti diventano rossi quando hai segnato i numeri che servono.
+6. Il gioco controlla le cartelle da solo: se la vincita c'è, la mostra sulla TV e la assegna; se non c'è, la respinge. Chi ha vinto quaterna o cinquina con lo stesso numero può aggiungersi finché non ne esce un altro; per la tombola, durante il controllo.
 
 Su **Windows**, la prima volta, il firewall chiede il permesso: scegli *Consenti accesso* per le reti private, altrimenti i telefoni non si collegano. Con le cartelle reali la rete resta spenta.
 
 | | |
 |---|---|
-| ![Codice QR](schermate/8-codice-qr.png) | ![Vincita da confermare](schermate/9-conferma.png) |
-| ![Telefono](schermate/10-telefono.png) | ![Conferma dal telefono](schermate/11-telefono-conferma.png) |
+| ![Codice QR](schermate/8-codice-qr.png) | ![Controllo della vincita](schermate/9-controllo.png) |
+| ![Telefono](schermate/10-telefono.png) | ![Controllo visto dal telefono](schermate/11-telefono-controllo.png) |
 
 - **Il 10:** prova ad aspettarlo.
 
@@ -111,8 +112,14 @@ Per cambiare una frase della smorfia modifica `strumenti/smorfia.py`. Per cambia
 
 ## Licenze
 
-Codice, grafica, arrangiamenti e voce napoletana: © 2026 Fabio Bisesti.
-Le melodie natalizie sono tradizionali. I componenti di altri autori sono elencati in [LICENZE.md](LICENZE.md). La voce italiana è concessa **solo per uso non commerciale**: il gioco, così com'è, si può distribuire gratis ma non vendere.
+'A tumbulella! è un progetto open source di Fabio Bisesti.
+
+- **Codice:** licenza [MIT](LICENSE).
+- **Grafica, cartelle e arrangiamenti:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it), citando l'autore.
+- **Voce e ritratto di Fabio:** si possono distribuire con il gioco e le sue versioni modificate, non usare per altro.
+- **Voce italiana sintetica:** di altri autori, **solo per uso non commerciale**. Per questo i pacchetti pronti si possono distribuire gratis ma non vendere; chi vuole farne un uso commerciale deve prima togliere quella voce.
+
+Le melodie natalizie sono tradizionali. Il dettaglio, con i componenti di altri autori, è in [LICENZE.md](LICENZE.md).
 
 ---
 
