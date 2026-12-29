@@ -56,9 +56,16 @@ Volumi: tocca o trascina le barre. Piatto: usa i pulsanti + e -, anche tenendoli
 
 ### Cartelle virtuali
 
-Ognuno gioca dal suo telefono o tablet, senza installare niente. Servono solo il gioco e i dispositivi collegati **allo stesso Wi-Fi**.
+Ognuno gioca dal suo telefono o tablet, senza installare niente.
 
-1. Aggiungi i giocatori, scegli *Cartelle > Cartelle virtuali* e premi *Nuova partita*: compare un codice QR.
+**Prima di cominciare:**
+
+- **Stesso Wi-Fi per tutti.** Il PC o lo Steam Deck con il gioco e tutti i telefoni e tablet devono essere collegati alla stessa rete Wi-Fi. Con i dati mobili, o con un'altra rete, le cartelle non si aprono.
+- **Prima tutti i giocatori.** Dalla voce *Giocatori* del menù inserisci tutti quelli che giocano, e solo dopo premi *Nuova partita*. Sul telefono ognuno sceglie il suo nome da quell'elenco: chi non c'è non può prendere le cartelle.
+
+**Come si fa:**
+
+1. Quando i giocatori ci sono tutti, scegli *Cartelle > Cartelle virtuali* e premi *Nuova partita*: compare un codice QR.
 2. Ognuno lo inquadra, tocca il suo nome e scarica da 1 a 3 cartelle, le stesse 30 del PDF. Una cartella può averla un solo giocatore; si cambiano finché non esce il primo numero.
 3. Si segna toccando il numero. Se non è ancora uscito non si può segnare, e il telefono protesta: *Uè uè!*
 4. Con quattro numeri in fila, cinque o la cartella piena compare il tasto **Dichiara**. Il gioco controlla la cartella e la mostra sulla TV e su tutti i telefoni.
