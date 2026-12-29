@@ -62,7 +62,8 @@ Ogni serie (A-E) di 6 cartelle contiene tutti i numeri una volta sola.
 Virtuali: ognuno usa il suo telefono o tablet, senza installare niente.
 PRIMA DI COMINCIARE:
 - il gioco e tutti i telefoni e tablet devono essere collegati allo
-  stesso Wi-Fi (non ai dati mobili);
+  stesso Wi-Fi, non ai dati mobili o alla rete ospiti; il PC puo'
+  stare anche sul cavo, se e' attaccato allo stesso modem;
 - inserisci tutti i giocatori dalla voce "Giocatori": sul telefono
   ognuno sceglie il suo nome da quell'elenco.
 Poi, con "Nuova partita" compare un codice QR: si inquadra,

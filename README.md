@@ -60,7 +60,7 @@ Ognuno gioca dal suo telefono o tablet, senza installare niente.
 
 **Prima di cominciare:**
 
-- **Stesso Wi-Fi per tutti.** Il PC o lo Steam Deck con il gioco e tutti i telefoni e tablet devono essere collegati alla stessa rete Wi-Fi. Con i dati mobili, o con un'altra rete, le cartelle non si aprono.
+- **Stesso Wi-Fi per tutti.** Il PC o lo Steam Deck con il gioco e tutti i telefoni e tablet devono essere collegati allo stesso Wi-Fi. Il PC può stare anche sul cavo di rete, se è attaccato allo stesso modem. Con i dati mobili, un'altra rete o il Wi-Fi per gli ospiti le cartelle possono non aprirsi.
 - **Prima tutti i giocatori.** Dalla voce *Giocatori* del menù inserisci tutti quelli che giocano, e solo dopo premi *Nuova partita*. Sul telefono ognuno sceglie il suo nome da quell'elenco: chi non c'è non può prendere le cartelle.
 
 **Come si fa:**
